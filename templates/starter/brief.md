@@ -2,7 +2,7 @@
 
 Audience: builders who want an agent to make motion videos from a product repo.
 Message: turn a brief and editable code into a video, then inspect and improve it.
-Deliverables: 15 seconds, 30 fps, vertical and landscape MP4, poster and review bundle.
+Deliverables: 15 seconds, 1080p at 60 fps, vertical and landscape MP4, poster and review bundle.
 
 Visual direction: oversized typography, warm paper, charcoal and signal orange.
 Motion: purposeful scale changes, moving editorial layouts, staggered typography.

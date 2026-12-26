@@ -9,6 +9,7 @@ import { classifyLicense } from './media-licenses.js';
 
 const require = createRequire(import.meta.url);
 const starter = fileURLToPath(new URL('../templates/starter/', import.meta.url));
+const effects = fileURLToPath(new URL('../templates/fx/motion-fx.js', import.meta.url));
 const gsapVersion = require('gsap/package.json').version;
 export const writeJson = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + '\n');
 export const exists = async file => access(file).then(() => true, () => false);
@@ -60,6 +61,7 @@ export async function initProject(directory) {
     await rename(path.join(staging, 'gitignore'), path.join(staging, '.gitignore'));
     await mkdir(path.join(staging, 'assets/vendor'), { recursive: true });
     await cp(require.resolve('gsap/dist/gsap.min.js'), path.join(staging, 'assets/vendor/gsap.min.js'));
+    await cp(effects, path.join(staging, 'assets/vendor/motion-fx.js'));
     await writeFile(path.join(staging, 'assets/vendor/GSAP-LICENSE.txt'), `GSAP ${gsapVersion}. Copyright GreenSock. Original license header preserved in gsap.min.js.\nLicense terms: https://gsap.com/standard-license/\n`);
     const assetsManifestPath = path.join(staging, 'assets/manifest.json');
     const assetsManifest = JSON.parse(await readFile(assetsManifestPath, 'utf8'));

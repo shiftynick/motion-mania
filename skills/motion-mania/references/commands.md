@@ -11,6 +11,8 @@ All operations report JSON on stdout; `--json` also requests structured error ou
 | `plan` | Validate storyboard coverage and return unanswered creative-intent questions; no rendering |
 | `lint` | Scan authored JS/HTML/CSS plus HyperFrames lint; report local waivers and fail on active errors |
 | `frame --at 4.2` | Capture one exact time into a new output directory |
+| `proof [--at 3] [--seconds 1.5]` | Render consecutive frames around the storyboard's `hardest` cut (or `--at`) as a silent MP4 at film speed, another at quarter speed, and a strip; 0.5–4 seconds |
+| `effects` | Add `assets/vendor/motion-fx.js` to an existing film and record its provenance; refuse to replace an edited or different copy |
 | `review --around 3,6.5 --draft` | Capture uniform samples plus storyboard keyframes; cuts get automatic strips unless --around selects them; show vertical safe-area guides and sampled text collisions; optionally encode a measured draft |
 | `review --against ref.mp4 [--at 1,4,8]` | Add reference/ours stills, detected reference cuts and storyboard pacing to the review and critique; no creative similarity verdict |
 | `capture <url>` | Download site evidence with vision disabled, record provenance, and propose brand values; ownership and reuse authorization remain with the site owner |
@@ -66,7 +68,7 @@ Open the reported Studio URL. Prepared copies are snapshots of source: after edi
 
 Project paths are resolved from the project directory, independent of the caller's working directory. Source folders are fixed as `src/` and `assets/`. An optional `captions.json` in the project root is added to every build. Generated files go into `.motion/`, `reviews/`, and `out/`. Review runs have unique directories so prior evidence survives. MP4 metadata checks do not assess audio loudness, clipping, or creative quality.
 
-Change the starter's dimensions to 1080×1920 and 1920×1080 for full HD, then inspect both layouts. The included sample uses 720×1280 and 1280×720 for quick iteration.
+The starter exports 1080×1920 and 1920×1080 at 60 fps. For quicker iteration set 720×1280, 1280×720 or 30 fps, then inspect both layouts again at the delivery settings. Canvas effects at 1080p60 take several times longer to render than plain HTML.
 
 ## Asset provenance
 

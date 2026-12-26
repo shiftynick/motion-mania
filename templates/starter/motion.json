@@ -3,10 +3,10 @@
   "name": "Motion Mania — from repo to reel",
   "engine": "hyperframes@0.9.102",
   "duration": 15,
-  "fps": 30,
+  "fps": 60,
   "audioRequired": true,
   "formats": {
-    "vertical": { "width": 720, "height": 1280 },
-    "landscape": { "width": 1280, "height": 720 }
+    "vertical": { "width": 1080, "height": 1920 },
+    "landscape": { "width": 1920, "height": 1080 }
   }
 }

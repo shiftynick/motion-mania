@@ -76,9 +76,10 @@ Example prompt:
 ## Production loop
 
 1. **Brief and plan:** identify the audience, observable benefit, brand assets, shot intent, and narration. `plan` checks reading floors, copy provenance, beat alignment, and measured narration timing; choose settled `reviewAt` frames and any motion assertions.
-2. **Author:** edit local HTML/CSS and a paused GSAP timeline; run `lint` early. Use `sound` for seeded cues and `beats` for a measured music grid. HyperFrames renders the composition.
-3. **Review and revise:** run `verify` and `review --draft` in both formats. Inspect keyframes, phone safe-area guides, transition strips, waveform, and activity/pop/flash candidates. Record changes by timestamp; a fresh critic carries previous revisions forward ([independent review](skills/motion-mania/references/independent-review.md)).
-4. **Export and listen:** `render` preflights delivery metadata; `audio --master` measures and masters to the target (default -14 LUFS, -1 dBTP); `picture` checks the final encode. Listen and watch it. Technical success is separate from creative approval.
+2. **Prove:** mark the transition most likely to fail and run `proof` before building the rest.
+3. **Author:** edit local HTML/CSS and a paused GSAP timeline; run `lint` early. Use `sound` for seeded cues and `beats` for a measured music grid. HyperFrames renders the composition.
+4. **Review and revise:** run `verify` and `review --draft` in both formats. Inspect keyframes, phone safe-area guides, transition strips, waveform, and activity/pop/flash candidates. Record changes by timestamp; a fresh critic carries previous revisions forward ([independent review](skills/motion-mania/references/independent-review.md)).
+5. **Export and listen:** `render` preflights delivery metadata; `audio --master` measures and masters to the target (default -14 LUFS, -1 dBTP); `picture` checks the final encode. Listen and watch it. Technical success is separate from creative approval.
 
 For a voiceover, write each shot's line in the storyboard, produce the voice with any tool you choose, then import a word-timed transcript with `captions`. Motion Mania renders it as animated captions and compares what was said with the script. See [narration and captions](skills/motion-mania/references/narration.md).
 
@@ -93,6 +94,8 @@ For a voiceover, write each shot's line in the storyboard, produce the voice wit
 | `plan` | Validate storyboard timing; surface missing goals, focal points, transitions, and sound intent |
 | `lint` | Check authored source and HyperFrames lint; report local waivers |
 | `frame --at 4.2` | Capture one exact timestamp |
+| `proof [--at 3] [--seconds 1.5]` | Render the storyboard's hardest transition as a short moving test, at film speed and quarter speed, before building the rest |
+| `effects` | Add the image-transition and motion-blur library to an existing film |
 | `review [--around 3,6.5] [--draft]` | Generate contact sheets, shot keyframes, transition strips, critique notes that carry forward the previous round's revisions, vertical safe-area guides and sampled text collisions, and an optional measured draft MP4 |
 | `review --against ref.mp4 [--at 1,4,8]` | Add a labelled reference/ours sheet and detected cut pacing; study grammar, never content or identity |
 | `capture <url>` | Capture site colours, fonts, assets, and screenshots; propose brand values without changing `brand.json`; reuse needs authorization |
@@ -133,7 +136,7 @@ videos/launch/
   .motion/             # Disposable prepared copies
 ```
 
-The starter exports 1280×720 and 720×1280 at 30 fps. Set dimensions to 1920×1080 and 1080×1920 for Full HD, then inspect both layouts. Changing duration does not automatically retime animation or sound.
+The starter exports 1920×1080 and 1080×1920 at 60 fps, with motion blur on its moving elements. Changing duration does not automatically retime animation or sound.
 
 Read the [authoring contract](skills/motion-mania/references/authoring.md), [storyboard guide](skills/motion-mania/references/storyboard.md), and [command details](skills/motion-mania/references/commands.md). `prepare` creates a snapshot, not a live-watched source tree; transfer any wanted Studio edits back into `src/`.
 
@@ -141,6 +144,7 @@ Read the [authoring contract](skills/motion-mania/references/authoring.md), [sto
 
 Clone the repository for complete production examples; examples and videos are not included in the npm tarball.
 
+- [Two sunsets](examples/two-sunsets): a 20-second explainer built on NASA photographs, with image transitions, a licensed recording, and no narration. [Review notes](examples/two-sunsets/review.md).
 - [Original launch demo](examples/launch): simple workflow introduction.
 - [Connected motion study](examples/launch-v2): a graphic surface becomes code, motion, review frames, and multiple formats. [Review notes](docs/video-v2-review.md).
 - [Lull](examples/lull): a 28-second film for a fictional notification app, with a local TTS voiceover, word-highlighted captions from a transcript, an original score timed to the animation, and a loudness-checked mix. [Review notes](examples/lull/review.md).

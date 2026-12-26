@@ -17,6 +17,7 @@
       "from": 3,
       "to": 6.5,
       "name": "Build",
+      "hardest": true,
       "copy": "BRIEF. BUILD. MAKE IT MOVE.",
       "action": "Brief and source file cards assemble; an orange playhead traverses the timeline.",
       "goal": "Explain the brief-to-source workflow.",

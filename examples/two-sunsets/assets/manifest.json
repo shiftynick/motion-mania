@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "path": "photos/earth-orbit.jpg",
+      "origin": "NASA ISS020-E-046427, 4 October 2009",
+      "sourceUrl": "https://images.nasa.gov/details/iss020e046427",
+      "license": "NASA media, not copyrighted; NASA media usage guidelines apply",
+      "usage": "Caption strip cropped off; reframed"
+    },
+    {
+      "path": "photos/earth-layers.jpg",
+      "origin": "NASA ISS028-E-007274, 11 June 2011",
+      "sourceUrl": "https://images.nasa.gov/details/iss028e007274",
+      "license": "NASA media, not copyrighted; NASA media usage guidelines apply",
+      "usage": "Resized; reframed"
+    },
+    {
+      "path": "photos/mars-gale.jpg",
+      "origin": "NASA/JPL-Caltech/MSSS/Texas A&M Univ. PIA19400, 15 April 2015",
+      "sourceUrl": "https://photojournal.jpl.nasa.gov/catalog/PIA19400",
+      "license": "NASA/JPL media; JPL image use policy applies",
+      "usage": "Reframed"
+    },
+    {
+      "path": "music.mp3",
+      "origin": "Ambient 507050 by Steve Combs, 102s to 122s, with fades",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Combs_-_10_-_Ambient_507050.ogg",
+      "license": "CC BY 4.0",
+      "attribution": "\"Ambient 507050\" by Steve Combs, CC BY 4.0, excerpt with fades"
+    },
+    {
+      "path": "fonts/Inter-Variable.ttf",
+      "origin": "Inter",
+      "license": "fonts/Inter-OFL.txt"
+    },
+    {
+      "path": "vendor/gsap.min.js",
+      "origin": "gsap npm package 3.15.0",
+      "license": "vendor/GSAP-LICENSE.txt"
+    },
+    {
+      "path": "vendor/motion-fx.js",
+      "origin": "Motion Mania templates/fx/motion-fx.js; transitions adapted from Cinetic Studio",
+      "license": "MIT (full notice in the file header)",
+      "usage": "Image transitions, ink transfer and motion blur"
+    },
+    {
+      "path": "cues.wav",
+      "origin": "Original deterministic synthesis by Motion Mania",
+      "generator": {
+        "tool": "motion-mania sound",
+        "model": "sound-kit-v1",
+        "prompt": "{\"seed\":956,\"cues\":[{\"at\":3.15,\"effect\":\"whoosh\"},{\"at\":6.2,\"effect\":\"whoosh\"},{\"at\":10.1,\"effect\":\"whoosh\"}],\"duration\":20,\"fps\":60}"
+      },
+      "usage": "Sound-effect cue stem"
+    }
+  ]
+}

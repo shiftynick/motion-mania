@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Two sunsets",
+  "engine": "hyperframes@0.9.102",
+  "duration": 20,
+  "fps": 60,
+  "audioRequired": true,
+  "loudness": { "integrated": -16, "truePeak": -1, "tolerance": 1 },
+  "formats": {
+    "landscape": { "width": 1920, "height": 1080 },
+    "vertical": { "width": 1080, "height": 1920 }
+  }
+}

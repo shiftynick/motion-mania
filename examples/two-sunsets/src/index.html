@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Two sunsets</title>
+  <link rel="stylesheet" href="scene.css">
+  <style>@font-face { font-family: 'Inter'; src: url('assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }</style>
+</head>
+<body>
+  <main id="film" data-composition-id="motion-mania" data-width="__WIDTH__" data-height="__HEIGHT__" data-duration="__DURATION__" data-fps="__FPS__">
+    <div class="sources" aria-hidden="true">
+      <img id="earth" src="assets/photos/earth-orbit.jpg" alt=""><img id="layers" src="assets/photos/earth-layers.jpg" alt=""><img id="mars" src="assets/photos/mars-gale.jpg" alt="">
+    </div>
+    <canvas id="world" class="full"></canvas>
+    <canvas id="light" class="full"></canvas>
+    <canvas id="beside"></canvas>
+    <div class="scrim"></div>
+    <canvas id="ink" class="full"></canvas>
+    <section id="shot-earth" class="clip" data-start="0" data-duration="3.15" data-track-index="0"><p class="line" id="l1">On Earth, sunset is <b class="orange">orange</b>.</p></section>
+    <section id="shot-mars" class="clip" data-start="3.15" data-duration="2.9" data-track-index="0"><p class="line" id="l2">On Mars, it’s <b class="blue">blue</b>.</p></section>
+    <section id="shot-air" class="clip" data-start="6.05" data-duration="3.95" data-track-index="0"><p class="line" id="l3">Air scatters the <b class="blue">blue</b> away.</p><p class="line" id="l4"><b class="orange">Orange</b> gets through.</p></section>
+    <section id="shot-dust" class="clip" data-start="10" data-duration="3.55" data-track-index="0"><p class="line" id="l5">Martian dust scatters <b class="red">red</b> wide.</p><p class="line" id="l6"><b class="blue">Blue</b> stays near the Sun.</p></section>
+    <section id="shot-pair" class="clip" data-start="13.55" data-duration="6.45" data-track-index="0">
+      <p class="place" id="p1">Earth</p><p class="place" id="p2">Mars</p><p class="last" id="l8">Different sky.</p>
+      <p class="credits" id="credits">Photos: NASA, NASA/JPL-Caltech/MSSS/Texas A&amp;M Univ.<br>Music: “Ambient 507050” by Steve Combs, CC BY 4.0, excerpt</p>
+    </section>
+    <audio id="music" src="assets/music.mp3" data-start="0" data-duration="20" data-track-index="1" data-volume="1"></audio>
+    <audio id="cues" src="assets/cues.wav" data-start="0" data-duration="20" data-track-index="2" data-volume="0.35"></audio>
+  </main>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/motion-fx.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>
