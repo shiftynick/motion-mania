@@ -13,6 +13,7 @@ import { preflightDelivery } from './delivery.js';
 import { checkSafeArea, safeAreaMargins, safeAreaOverlay } from './safe-area.js';
 import { captionSampleTimes, readCaptions } from './captions.js';
 import { compareReference, referenceCritique } from './reference.js';
+import { proof as proveTransition, proofWarnings } from './proof.js';
 
 const buildProject = async (project, format, destination) => writeMotionAssertions(project, await buildSource(project, format, destination));
 const withBuild = (project, format, action) => withSourceBuild(project, format, async build => action(await writeMotionAssertions(project, build)));
@@ -53,6 +54,8 @@ async function sheet(frames, file, { width = 240, columns = 5, safeArea } = {}) 
   await sharp({ create: { width: cols * (width + gap) + gap, height: rows * (height + label + gap) + gap, channels: 3, background: '#191b19' } }).composite(composites).png().toFile(file);
   return file;
 }
+
+export const proof = (project, format, options) => proveTransition(project, format, { ...options, withBuild, snapshot, sheet });
 
 export async function doctor() {
   const checks = [{ name: 'Node.js', ok: Number(process.versions.node.split('.')[0]) >= 22, detail: process.version }];
@@ -150,7 +153,7 @@ export function validateMedia(metadata, manifest, format) {
 async function renderBuild(build, output, project, format, quality) {
   const temp = path.join(path.dirname(output), `.${path.basename(output)}-${randomUUID()}.mp4`);
   try {
-    await hf(['render', build, '--output', temp, '--fps', String(project.manifest.fps), '--quality', quality, '--workers', '1', '--no-browser-gpu', '--strict']);
+    await hf(['render', build, '--output', temp, '--fps', String(project.manifest.fps), '--quality', quality, '--workers', '1', '--no-browser-gpu', '--strict'], { timeout: Math.max(600_000, project.manifest.duration * project.manifest.fps * 1000) });
     const delivery = await preflightDelivery(temp, project.manifest, project.manifest.formats[format]);
     const metadata = validateMedia(await probe(temp), project.manifest, format);
     // Rename on the same filesystem: preserve the previous good export on any failure.
@@ -166,7 +169,8 @@ export async function render(project, format, quality = 'looks') {
   const output = path.join(parent, `${format}.mp4`);
   return withBuild(project, format, async build => {
     const metadata = await renderBuild(build, output, project, format, quality);
-    return { ok: true, format, output, ...metadata };
+    const unproven = quality === 'draft' ? [] : await proofWarnings(project, await readStoryboard(project, { optional: true }));
+    return { ok: true, format, output, ...metadata, warnings: [...metadata.warnings, ...unproven] };
   });
 }
 

@@ -21,6 +21,8 @@ The starter's CSS uses the shorter canvas dimension for typography and an orient
 
 Use transforms for animated movement, not `left`, `top`, or other properties that require layout. Make reference-led visual decisions; the demo's orange identity and editing rhythm are examples rather than universal requirements.
 
+Use pixels relative to the layout (the starter multiplies by `rem`) for travel distances, so a change of dimensions keeps the same motion. The starter applies `MotionFX.motionBlur` to its moving elements; see [transitions, light and motion blur](effects.md).
+
 Audio needs a unique `id`, local `src`, and explicit timing. The starter's 120 BPM score is generated locally at initialization and mixes to about -14 LUFS. Replace it with appropriate supplied or authorized audio for other products. Adjust levels with `data-volume` or the source files, then measure the export with `motion-mania audio`; `audio --master` normalizes and limits the delivered MP4 while copying video. A mono file measures about 3 LU quieter than the same signal rendered to stereo. See [sound design and delivery](sound.md) for seeded cues, beat detection, mastering and listening limits.
 
 Captions from `captions.json` are added at build time as `.mm-caption` clips on a free track, with tweens attached to the timeline registered under the root's `data-composition-id`. Register that timeline synchronously; captions fail the build if they cannot find it. Style them with the custom properties in [narration and captions](narration.md), not by editing the prepared copy.

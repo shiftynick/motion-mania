@@ -25,7 +25,19 @@ Read [creative direction and revision](references/creative-direction.md) when de
 
 If the film has a voiceover, write each shot's line in its storyboard `narration` field before animating, in the register the brief specifies. Read [narration and captions](references/narration.md) for script style, voice production, and captions.
 
+Look for real imagery before drawing shapes: photographs, product captures and stills carry a film further than gradients and cards. Open on something already happening, and give the first two seconds a visible change specific to the subject. Choose transitions from what two images share; read [transitions, light and motion blur](references/effects.md) before storyboarding.
+
 Plan timestamped scenes in `storyboard.json` before expensive rendering. Run `motion-mania plan --project ./videos/launch --json` for timing, reading floors, copy provenance, beat-grid and measured narration warnings. Choose settled `reviewAt` frames and add motion `assertions` for required appearances, ordering, containment or persistent motion; see [storyboard fields](references/storyboard.md) for their sampling limits. Preserve intent in the brief and brand profile. Respect user-requested review gates; an authorized end-to-end task can proceed without repeated approval requests.
+
+## Prove the hardest transition
+
+Before building the full film, mark the cut most likely to fail with `"hardest": true`, build only its two sides, and run:
+
+```sh
+motion-mania proof --project ./videos/launch --format all --json
+```
+
+Read `strip.png` frame by frame, and watch `proof.mp4` and `proof-slow.mp4` when playback is available. Revise until the change is clear, then build the rest. This step is required for a new film; `render` warns when it was skipped.
 
 ## Author and inspect
 

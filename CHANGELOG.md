@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add `motion-fx.js`: seekable image transitions (`front`, `bands`, `split`, `coarse`), ink transfer, focus arrivals and motion blur. New films include it; `effects` adds it to existing ones. The transitions are adapted from Cinetic Studio (MIT).
+- Add `proof` and the storyboard field `hardest`: a short moving test of the riskiest transition. `plan` and `render` warn when it is missing.
+- The starter now exports 1080p at 60 fps with motion blur. Existing films keep their settings.
+- Long renders are no longer stopped after ten minutes; the limit grows with the frame count.
+- New example: Two sunsets, a 20-second explainer built on NASA photographs.
+
 ## 0.6.0
 
 - Upgrade the pinned HyperFrames renderer to 0.9.102. `motion.json` must now declare `engine: "hyperframes@0.9.102"`; a project still pinned to 0.8.145 is rejected until its `engine` is updated.

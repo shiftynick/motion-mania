@@ -5,7 +5,8 @@ import { parseArgs } from 'node:util';
 import { plan } from './storyboard.js';
 import { lint } from './lint.js';
 import { initProject, installSkill, loadProject, selectFormats } from './project.js';
-import { captureFrame, doctor, parseTimes, prepare, render, review, verify } from './operations.js';
+import { installEffects } from './effects.js';
+import { captureFrame, doctor, parseTimes, prepare, proof, render, review, verify } from './operations.js';
 import { audioReport } from './audio.js';
 import { soundReport } from './sound.js';
 import { beatsReport } from './beats.js';
@@ -27,6 +28,8 @@ const help = `Motion Mania ${version} — HyperFrames production helpers
   motion-mania plan                              Check storyboard timing and creative intent
   motion-mania lint                              Static source rules plus HyperFrames lint
   motion-mania frame --at 4.2                     Capture an exact timestamp
+  motion-mania proof [--at 3] [--seconds 1.5]     Moving test of the hardest transition
+  motion-mania effects                           Add the transitions and motion-blur library
   motion-mania review [--around 3,6.5] [--draft]   Contact sheets, strips, optional MP4
   motion-mania capture <url>                      Capture brand candidates; authorization required
   motion-mania media search <query> --type audio|image|video  Find licensed media
@@ -57,19 +60,25 @@ Edit src/, assets/, and motion.json; generated work lives in .motion/, reviews/,
 No model API is invoked. review produces evidence, not a creative verdict.
 `;
 
+const proofTime = (value, duration) => {
+  const times = parseTimes(value, duration);
+  if (times.length > 1) throw new Error('proof accepts one timestamp');
+  return times[0];
+};
+
 const raw = process.argv.slice(2);
 const wantsJson = raw.includes('--json');
 try {
   const { values, positionals } = parseArgs({ args: raw, allowPositionals: true, strict: true, options: {
     against: { type: 'string' }, 'caption-zone': { type: 'string' }, project: { type: 'string' }, format: { type: 'string' }, at: { type: 'string' }, around: { type: 'string' },
     type: { type: 'string' }, category: { type: 'string' }, limit: { type: 'string' }, name: { type: 'string' }, 'allow-restricted': { type: 'boolean' }, validate: { type: 'boolean' }, all: { type: 'boolean' },
-    master: { type: 'boolean' }, output: { type: 'string' }, quality: { type: 'string' }, draft: { type: 'boolean' }, input: { type: 'string' }, 'max-words': { type: 'string' }, replace: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
+    seconds: { type: 'string' }, master: { type: 'boolean' }, output: { type: 'string' }, quality: { type: 'string' }, draft: { type: 'boolean' }, input: { type: 'string' }, 'max-words': { type: 'string' }, replace: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   const command = positionals[0];
   if (values.version) { process.stdout.write(wantsJson ? JSON.stringify({ version }) + '\n' : version + '\n'); }
   else if (values.help || !command) { process.stdout.write(help); }
   else {
-    const allowed = { init: [], skill: [], browser: [], doctor: [], plan: ['project'], lint: ['project','format'], frame: ['project','format','at'], review: ['project','format','around','draft','against','at'], capture: ['project'], variants: ['project','format','quality','at'], verify: ['project','format','caption-zone'], render: ['project','format','quality'], prepare: ['project','format'], audio: ['project','format','input','master'], sound: ['project','input','output'], beats: ['project','input'], picture: ['project','format','input'], captions: ['project','input','max-words','replace'] };
+    const allowed = { init: [], skill: [], browser: [], doctor: [], plan: ['project'], lint: ['project','format'], frame: ['project','format','at'], proof: ['project','format','at','seconds'], effects: ['project'], review: ['project','format','around','draft','against','at'], capture: ['project'], variants: ['project','format','quality','at'], verify: ['project','format','caption-zone'], render: ['project','format','quality'], prepare: ['project','format'], audio: ['project','format','input','master'], sound: ['project','input','output'], beats: ['project','input'], picture: ['project','format','input'], captions: ['project','input','max-words','replace'] };
     if (command === 'media') {
       const subcommands = { search: ['type', 'category', 'limit', 'allow-restricted'], fetch: ['project', 'type', 'name', 'allow-restricted'], credits: ['project', 'all'] };
       if (!subcommands[positionals[1]]) throw new Error('Usage: motion-mania media search <query> --type audio|image|video | fetch <id> --project DIR | credits --project DIR');
@@ -107,6 +116,8 @@ try {
       const project = await loadProject(values.project ?? '.');
       if (command === 'capture') {
         result = { command, project: project.root, ...await captureBrand(project, positionals[1]) };
+      } else if (command === 'effects') {
+        result = { command, project: project.root, ...await installEffects(project) };
       } else if (command === 'plan') {
         result = await plan(project);
       } else if (command === 'sound' || command === 'beats') {
@@ -129,6 +140,7 @@ try {
         for (const format of formats) {
           const handlers = {
             frame: () => captureFrame(project, format, at[0]),
+            proof: () => proof(project, format, { at: values.at === undefined ? undefined : proofTime(values.at, project.manifest.duration), seconds: values.seconds === undefined ? undefined : Number(values.seconds) }),
             review: () => review(project, format, { around, draft: values.draft, against: values.against, referenceTimes: values.at === undefined ? undefined : parseTimes(values.at, project.manifest.duration) }),
             variants: () => renderVariants(project, format, values.quality, values.at === undefined ? undefined : parseTimes(values.at, project.manifest.duration)[0]),
             verify: () => verify(project, format, { captionZone: values['caption-zone'] }),

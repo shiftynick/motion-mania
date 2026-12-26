@@ -37,7 +37,7 @@ test('builds isolate formats, inline the timeline and clean up even on failure',
   await assert.rejects(withBuild(project, 'landscape', async directory => {
     build = directory;
     const html = await readFile(path.join(directory, 'index.html'), 'utf8');
-    assert.ok(html.includes('data-width="1280"'));
+    assert.ok(html.includes('data-width="1920"'));
     assert.ok(html.includes("window.__timelines['motion-mania']"));
     assert.ok(!html.includes('__WIDTH__'));
     assert.ok((await readFile(path.join(directory, 'assets/fonts/LiberationSans-Bold.ttf'))).length);
@@ -68,7 +68,7 @@ test('review samples cover a long film and boundary strips stay in range', () =>
 test('rejects invalid manifests and misleading output metadata', async () => {
   const m = JSON.parse(await readFile(new URL('../templates/starter/motion.json', import.meta.url)));
   for (const bad of [{ ...m, fps: 0 }, { ...m, duration: -2 }, { ...m, formats: { '../outside': { width: 720, height: 1280 } } }, { ...m, formats: { test: { width: 721, height: 1280 } } }]) assert.throws(() => validateManifest(bad));
-  const metadata = { streams: [{ codec_type: 'video', width: 720, height: 1280, duration: '15', avg_frame_rate: '30/1' }, { codec_type: 'audio' }] };
+  const metadata = { streams: [{ codec_type: 'video', width: 1080, height: 1920, duration: '15', avg_frame_rate: '60/1' }, { codec_type: 'audio' }] };
   assert.equal(validateMedia(metadata, m, 'vertical').audio, true);
   assert.throws(() => validateMedia({ streams: metadata.streams.slice(0,1) }, m, 'vertical'), /audio/);
   assert.throws(() => validateMedia(metadata, m, 'landscape'), /dimensions/);

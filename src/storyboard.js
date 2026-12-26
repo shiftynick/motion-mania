@@ -6,6 +6,7 @@ import { shotAssertions } from './motion-assertions.js';
 import { copyProvenance } from './copy-provenance.js';
 import { authoredSources } from './source.js';
 import { lintSource } from './lint.js';
+import { proofWarnings } from './proof.js';
 
 const meaningful = value => typeof value === 'string' && value.trim().length > 0;
 const countWords = text => typeof text === 'string' ? text.trim().split(/\s+/).filter(Boolean).length : 0;
@@ -58,6 +59,8 @@ export function analyzeStoryboard(board, manifest) {
     if (shot.copy !== undefined && typeof shot.copy !== 'string' && (!Array.isArray(shot.copy) || shot.copy.some(s => typeof s !== 'string'))) throw new Error(`${label}: copy must be a string or an array of lines`);
     if (shot.offBeat !== undefined && typeof shot.offBeat !== 'boolean' && !meaningful(shot.offBeat)) throw new Error(`${label}: offBeat must be true or a reason for the deliberate off-grid entrance`);
     if (shot.anchor !== undefined && (!shot.anchor || !meaningful(shot.anchor.text) || !Number.isFinite(shot.anchor.at) || shot.anchor.at < shot.from || shot.anchor.at >= shot.to || ['before', 'after'].some(k => shot.anchor[k] !== undefined && (!Number.isFinite(shot.anchor[k]) || shot.anchor[k] < 0)))) throw new Error(`${label}: anchor needs text and at inside the shot; optional before/after tolerances must be nonnegative seconds`);
+    if (shot.hardest !== undefined && typeof shot.hardest !== 'boolean') throw new Error(`${label}: hardest must be true or false`);
+    if (shot.hardest && !i) throw new Error(`${label}: hardest marks the transition into a shot, so it cannot be the first one`);
     shotAssertions(shot, label);
     end = shot.to;
     const questions = Object.entries(fields).filter(([key]) => !meaningful(shot[key])).map(([field, question]) => ({ field, question }));
@@ -72,6 +75,7 @@ export function analyzeStoryboard(board, manifest) {
   if (Math.abs(end - manifest.duration) > tolerance) throw new Error(`Storyboard ends at ${end}s; motion.json ends at ${manifest.duration}s`);
   const beatGrid = board.bpm ? shots.slice(1).filter(s => !s.offBeat).map(s => ({ shot: s.index, ...beatCut(s.from, board.bpm, board.beatOffset ?? 0, manifest.fps) })) : [];
   for (const cut of beatGrid.filter(c => Math.abs(c.offsetFrames) > 1)) warnings.push(`Shot ${cut.shot} cut at ${cut.time}s is off the quarter-beat grid: nearest beat ${cut.nearestBeat}s (frame ${cut.nearestFrame}), offset ${cut.offsetFrames > 0 ? '+' : ''}${cut.offsetFrames} frames. Set offBeat on this shot for a deliberate off-grid entrance.`);
+  if (shots.filter(s => s.hardest).length > 1) throw new Error('Mark only one shot as hardest: the transition most likely to fail');
   const boundaries = shots.slice(1).map(s => s.from);
   // Keep an unattended review bounded. Explicit --around can select other cuts.
   const automaticTransitions = boundaries.length <= 24 ? boundaries : Array.from({ length: 24 }, (_, i) => boundaries[Math.round(i * (boundaries.length - 1) / 23)]);
@@ -97,7 +101,8 @@ export async function plan(project) {
   const sources = await authoredSources(project), sourceReports = sources.map(s => lintSource(s.source, s.file));
   const voiceWithoutTiming = !captions && board.narration && sources.some(s => /<audio\b[^>]*(?:voice|narration)/i.test(s.source)) ? ['Voice take present without captions.json; import word timings to measure narration bounds. Audio duration alone cannot locate each shot’s words.'] : [];
   const sourceLint = { findings: sourceReports.flatMap(r => r.findings), waived: sourceReports.flatMap(r => r.waived) };
-  const warnings = [...board.warnings, ...voiceWithoutTiming, ...(captions?.warnings ?? []).map(w => `Captions: ${w}`), ...(narration?.warnings ?? []), ...provenance, ...copy.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`), ...sourceLint.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`)];
+  const unproven = board.shots.length > 1 && !board.shots.some(s => s.hardest) ? ['No transition is marked hardest. Set "hardest": true on the shot whose entrance is most likely to fail, then run motion-mania proof before building the rest.'] : await proofWarnings(project, board);
+  const warnings = [...board.warnings, ...unproven, ...voiceWithoutTiming, ...(captions?.warnings ?? []).map(w => `Captions: ${w}`), ...(narration?.warnings ?? []), ...provenance, ...copy.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`), ...sourceLint.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`)];
   return {
     ok: true, project: project.root, ...board, warnings, copyProvenance: copy, sourceLint,
     ...(captions ? { captions: { groups: captions.groups, words: captions.words, ...(narration ? { narration: narration.shots } : {}) } } : {}),

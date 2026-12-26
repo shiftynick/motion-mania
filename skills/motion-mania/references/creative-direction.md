@@ -16,7 +16,7 @@ Study supplied references for type scale, spacing, composition, cut rhythm, obje
 
 Choose a type hierarchy, palette, repeated shape/material, and motion behavior that suit the product. Start the palette with one primary, one accent, and a few neutrals tinted toward the primary hue. For changing gradients, interpolate in OKLCH to keep intermediate colours from becoming muddy; inspect gamut clipping in the render. A few percent of fine grain can hide banding. Generate it deterministically from pixel coordinates and the playhead, not an advancing random generator. The orange demo is not a default brand for every film. Aim for one dominant subject per shot, with secondary information read after it. Negative space should direct attention rather than merely fill an empty template. Fix the motion identity up front with [motion starting values](motion-numbers.md): one signature ease, a three-tier duration palette, and one entrance pattern.
 
-Render a hook, a representative proof shot, and the ending before polishing the whole film. The opening should show its core message immediately, with secondary details arriving afterward; a stagger should not make the viewer wait to learn what the film says. Check the supplied copy in the actual font and both target aspect ratios. Recompose portrait deliberately; scaling a wide composition often shrinks the subject or distorts type.
+Solve the hardest transition first: build its two sides, run `motion-mania proof`, and settle it before the other shots depend on it. Then render a hook, a representative proof shot, and the ending before polishing the whole film. The opening should show its core message immediately, with secondary details arriving afterward; a stagger should not make the viewer wait to learn what the film says. Check the supplied copy in the actual font and both target aspect ratios. Recompose portrait deliberately; scaling a wide composition often shrinks the subject or distorts type.
 
 ## Connect the shots
 
@@ -24,7 +24,7 @@ Use a recurring element only when it helps tell the story: code panel → render
 
 Declare an energy arc in the brief: for example a clear opening, a rising proof sequence, a deliberate rest, and a resolved ending. Vary the pacing: arrival, readable hold, departure. Keep decisive transitions short enough to feel purposeful, and allocate settled reading time to important copy. Don't animate every object continuously. A still ending can give the brand or action room to register. Give each shot one camera or layout move, and avoid repeating the same move in consecutive shots. Emphasis can be a highlight, drawn underline, or circle rather than another scale or colour change; [GSAP plugins](gsap-plugins.md) includes a tested SVG drawing path.
 
-Mechanisms that connect shots well:
+[Transitions, light and motion blur](effects.md) has ready-made image transitions. Mechanisms that connect shots well:
 
 - **The foreground becomes the transition.** A headline, logo, or shape scales through the camera while the next scene is already in place underneath, so there is no empty gap between shots.
 - **One persistent actor.** A selected card, cursor, frame, or shape keeps its identity across shots. A sequence of unrelated reveals feels like a slideshow, however well each one is animated. Hand it over at the exact pixel position, so the last frame of one shot and the first frame of the next agree.
@@ -73,6 +73,10 @@ Read the shot's intent, then inspect the corresponding keyframe and transition s
 | “Drags in the middle” | “`activity.png` shows 7.8–10.5s frozen with no hold intended; add a slow push or cut 1.5s.” |
 
 Prioritize: wrong message or weak proof; unreadable/colliding content; disconnected shots; timing and sound; then small finishing details. [Independent review](independent-review.md) lists defects that builders repeatedly miss, and explains how to hand each round to a fresh critic. Pick a few high-impact revisions, render the affected moments, and compare against the earlier evidence. Preserve earlier exports when the user may want a comparison. Do not label a film “premium” or “approved” because the renderer passed or a self-assigned score increased.
+
+## Worked direction: Two sunsets
+
+`examples/two-sunsets` explains one fact with three photographs. The Sun is the persistent actor: it holds its place while Earth becomes Mars, and the light that explains each sky comes from it. Each transition follows a shape already in the photographs. See its `review.md` for what the proof caught.
 
 ## Worked direction: Motion Mania v2
 
