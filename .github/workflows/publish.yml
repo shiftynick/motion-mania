@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+      # Use the same sandboxed system Chrome as CI.
+      HYPERFRAMES_BROWSER_PATH: /opt/google/chrome/chrome
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

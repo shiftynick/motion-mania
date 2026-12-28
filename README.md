@@ -35,6 +35,8 @@ The starter is a working **15-second Motion Mania demo**. It does not invent a f
 
 `npx` installs the package and its dependencies when needed. Install FFmpeg separately through your OS package manager. `browser` delegates browser setup to the pinned HyperFrames version; `HYPERFRAMES_BROWSER_PATH` can select an existing binary. If Sharp tries to compile against an incompatible system libvips, set `SHARP_IGNORE_GLOBAL_LIBVIPS=1` when installing or running through npx.
 
+If `scout` reports “No usable sandbox” on Ubuntu, point it at an installed, sandboxed Chrome. For example, run `export HYPERFRAMES_BROWSER_PATH=/opt/google/chrome/chrome` if Google Chrome is installed there, then retry the command.
+
 For reproducible work, use `npx motion-mania@0.7.0 …`, or add it to your project with `npm install --save-dev --save-exact motion-mania@0.7.0`. A global install with `npm install -g motion-mania` is also supported.
 
 ## Try the UI and 3D examples
