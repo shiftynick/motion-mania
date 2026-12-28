@@ -2,20 +2,22 @@
 name: motion-mania
 description: Create and revise short product films, launch reels, and motion graphics using Motion Mania and HyperFrames, with rendered visual reviews, audio measurement, optional narration and captions, and portable source files. Not for interactive web/UI animation, editing existing footage, or Remotion projects.
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Motion Mania
 
 Use the installed `motion-mania` CLI for project setup, review artifacts, checks, and exports. HyperFrames is the renderer; the calling agent provides creative judgment. No separate model API is required.
 
-Run `motion-mania --help` and `motion-mania doctor --json` before the first production in an environment. If the command is unavailable, prefix each command with `npx --yes motion-mania@0.6.0` in place of `motion-mania`, or use `node /path/to/motion-mania/src/cli.js` from a toolkit checkout. Run `motion-mania browser` if doctor reports a missing browser. A copied SKILL.md alone does not include the renderer or CLI dependencies.
+Run `motion-mania --help` and `motion-mania doctor --json` before the first production in an environment. If the command is unavailable, prefix each command with `npx --yes motion-mania@0.7.0` in place of `motion-mania`, or use `node /path/to/motion-mania/src/cli.js` from a toolkit checkout. Run `motion-mania browser` if doctor reports a missing browser. A copied SKILL.md alone does not include the renderer or CLI dependencies.
 
 ## Establish the film
 
 Read an existing project's brief, brand profile, storyboard, source, and most recent critique before editing. For a new film, gather the subject, audience, intended outcome, duration, formats, brand assets, references, and audio preference. Infer reasonable defaults when the task permits it; ask only for missing choices that materially affect the film.
 
 Create a workspace with `motion-mania init ./videos/launch`. It contains a working Motion Mania demo: replace its copy, identity, storyboard, and soundtrack to fit the requested product. Preserve existing source and unrelated repository instructions.
+
+For UI demonstrations, use `init ./videos/checks --template ui` or add `ui` to an existing project. Read [components, events, scouting and 3D shots](references/production.md) for reusable controls, frame-aligned cue peaks and optional Bloodshot plates. These features require Motion Mania 0.7.0 or later.
 
 Inspect actual product assets or authorized screenshots; `capture <url>` can collect brand candidates from an authorized site without replacing `brand.json`. Record origins in `assets/manifest.json`, including model/prompt and external license/attribution ([asset provenance](references/commands.md#asset-provenance)). Distinguish recordings from explanatory diagrams. Study reference pacing and visual principles without copying identity or content; `review --against ref.mp4` supplies paired frames and cut pacing, not a similarity verdict.
 
@@ -52,6 +54,8 @@ motion-mania review --project ./videos/launch --format all --draft --json
 ```
 
 Review includes storyboard keyframes, cut strips and long caption lines; `--around` focuses the strips. Portrait previews show approximate safe-area guides and grouped text collisions. With `--draft`, inspect `waveform.png`, `activity.png`, holds, near-black/empty ranges and pop/flash candidates. Mark intended reading holds with `hold`; use `loop: true` only for a seamless film, whose picture report then measures its seam. Open reported paths, inspect phone-size readability and adjacent frames, and play the draft when supported. Stills cannot establish smooth motion; measurements cannot establish good sound. Record unavailable inspections.
+
+For fast or tightly framed motion, mark the subjects with `data-scout` and add `--scout` to `review`. Inspect `scout.png` in each output format. Confirm the actual crop, any overlays and what happens on adjacent frames.
 
 Record timestamped findings and proposed changes in the generated `critique.md`. When the host can start a separate agent, have a fresh critic that didn't build the film review each bundle; see [independent review](references/independent-review.md) for the rules and prompts. Fix the most consequential defects and make another review bundle. Each new `critique.md` copies the previous round's revisions so they can be marked FIXED, PARTLY, or STILL PRESENT. Stop when the requested standard is reached or the agreed iteration/time budget is exhausted; report remaining issues. Do not treat numerical self-scores as objective quality certification.
 

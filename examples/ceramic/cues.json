@@ -1,0 +1,7 @@
+{
+  "seed": 27,
+  "cues": [
+    { "at": "turn", "effect": "click", "gainDb": -5 },
+    { "at": "rise", "effect": "whoosh", "duration": 1.25, "gainDb": -10 }
+  ]
+}

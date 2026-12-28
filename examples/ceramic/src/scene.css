@@ -1,0 +1,34 @@
+@font-face { font-family: Catalog; src: url('assets/fonts/LiberationSans-Regular.ttf') format('truetype'); }
+@font-face { font-family: Catalog; src: url('assets/fonts/LiberationSans-Bold.ttf') format('truetype'); font-weight: 700; }
+* { box-sizing: border-box; }
+html, body, #film { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#film {
+  --mm-ui-accent: #a7d4bf;
+  position: relative;
+  color: #f2f1e9;
+  background: #0e1416;
+  font-family: Catalog, sans-serif;
+}
+#photo, #catalog { position: absolute; inset: 0; }
+#photo { width: 60%; }
+#last { opacity: 0; }
+#photo > * { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; }
+#photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 91%, #0e1416); }
+#catalog { display: grid; place-items: center; left: 60%; padding-right: 4%; }
+#copy { display: flex; flex-direction: column; align-items: center; gap: 2.8vmin; }
+#mark { display: flex; gap: 1.6vmin; align-items: center; font-size: 2.9vmin; text-transform: uppercase; color: #a7d4bf; letter-spacing: .22em; font-weight: 700; }
+#mark svg { width: 5.6vmin; }
+h1 { font-size: 14.5vmin; margin: 0 0 3vmin; line-height: 1; letter-spacing: -.068em; font-weight: 400; }
+#views { display: grid; grid-template-columns: 1fr 1fr; align-items: center; text-align: center; position: relative; border-radius: 8vmin; width: 53vmin; height: 10vmin; background: #1d2a2c; font-size: 4.6vmin; }
+#profile, #rim { position: relative; }
+/* Both surfaces support the same light ink, even when a word straddles the edge. */
+#pill { position: absolute; left: .55vmin; width: calc(50% - .55vmin); height: calc(100% - 1.1vmin); border-radius: inherit; background: #3d7261; }
+#pill::after { content: ''; position: absolute; bottom: .85vmin; left: 41%; width: 18%; height: .36vmin; border-radius: 1vmin; background: #a7d4bf; }
+@media (orientation: portrait) {
+  #photo { top: 22.5%; width: 100%; height: 39.5%; }
+  #photo::after { background: linear-gradient(#0e1416, transparent 11%, transparent 88%, #0e1416); }
+  #catalog { inset: 0 8% 0 0; padding: 0; }
+  #copy { position: absolute; top: 15.5%; height: 88vmin; gap: 1vmin; }
+  h1 { font-size: 16vmin; margin: 0; }
+  #views { margin-top: auto; width: 56vmin; height: 11vmin; font-size: 4vmin; }
+}

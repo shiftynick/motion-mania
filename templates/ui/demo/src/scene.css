@@ -1,0 +1,41 @@
+@font-face { font-family: Launch; src: url('assets/fonts/LiberationSans-Regular.ttf') format('truetype'); }
+@font-face { font-family: Launch; src: url('assets/fonts/LiberationSans-Bold.ttf') format('truetype'); font-weight: 700; }
+* { box-sizing: border-box; }
+html, body, #film { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#film {
+  --mm-ui-panel: #103f34;
+  --mm-ui-ink: #f1f3e9;
+  --mm-ui-accent: #bdf478;
+  --mm-ui-ripple: #103f34;
+  --mm-ui-selected: #103f34;
+  --mm-ui-dim: #ceecde;
+  position: relative; font: 3.6vmin/1.18 Launch, sans-serif;
+  color: #103f34; background: #f1f3e9;
+}
+#demo { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: 4vmin; }
+#heading { display: grid; place-items: center; }
+h1 { grid-area: 1 / 1; font-size: 10vmin; line-height: 1.1; margin: 0; letter-spacing: -.055em; white-space: nowrap; }
+#stage { display: grid; place-items: center; width: 92vmin; height: 61vmin; }
+#stage > div { grid-area: 1 / 1; }
+#menu { width: 60vmin; font-size: 5.6vmin; }
+.mm-ui-menu, .mm-ui-terminal { box-shadow: 0 2vmin 4vmin -2.5vmin #0b312a66; }
+#results { width: 90vmin; display: grid; gap: 4vmin; }
+#terminal { font-size: 5.4vmin; }
+#chart { --mm-ui-accent: #187257; --mm-ui-track: #d4dfd1; font-size: 5.4vmin; font-weight: 700; }
+#cursor { z-index: 3; }
+@media (min-aspect-ratio: 6/5) {
+  #stage { width: 110vmin; height: 69vmin; }
+  #menu { width: 71vmin; font-size: 6.6vmin; }
+  #results { width: 108vmin; }
+  #terminal, #chart { font-size: 6.5vmin; }
+}
+@media (orientation: portrait) {
+  /* Leave the lower right free for the short-form app's action rail. */
+  #demo { gap: 5vmin; padding: 0 15vmin 17vmin 0; }
+  h1 { font-size: 7.7vmin; }
+  #stage { width: 80vmin; height: 72vmin; }
+  #menu { width: 65vmin; font-size: 5.7vmin; }
+  #terminal { font-size: 4vmin; }
+  #results { width: 70vmin; gap: 6vmin; }
+  #chart { width: 58vmin; justify-self: center; font-size: 4.4vmin; }
+}

@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/7be55d57-d7f8-4b97-a478-cedf00f4b4eb
 
 ## Quick start
 
-Requires **Node.js 22+**, **FFmpeg/FFprobe**, and a supported **Chrome/Chromium**. Linux is tested in CI; other platforms depend on HyperFrames and the external tools. No separate model API key is needed—the agent you use supplies creative judgment.
+Requires **Node.js 22.19.0 or newer**, **FFmpeg/FFprobe**, and a supported **Chrome/Chromium**. Linux is tested in CI. Other platforms depend on HyperFrames and the external tools. No separate model API key is needed.
 
 ```sh
 npx motion-mania@latest doctor --json
@@ -35,7 +35,22 @@ The starter is a working **15-second Motion Mania demo**. It does not invent a f
 
 `npx` installs the package and its dependencies when needed. Install FFmpeg separately through your OS package manager. `browser` delegates browser setup to the pinned HyperFrames version; `HYPERFRAMES_BROWSER_PATH` can select an existing binary. If Sharp tries to compile against an incompatible system libvips, set `SHARP_IGNORE_GLOBAL_LIBVIPS=1` when installing or running through npx.
 
-For reproducible work, use `npx motion-mania@0.6.0 …`, or add it to your project with `npm install --save-dev --save-exact motion-mania@0.6.0`. A global install with `npm install -g motion-mania` is also supported.
+For reproducible work, use `npx motion-mania@0.7.0 …`, or add it to your project with `npm install --save-dev --save-exact motion-mania@0.7.0`. A global install with `npm install -g motion-mania` is also supported.
+
+## Try the UI and 3D examples
+
+Try the seven-second release check demo included in the npm package.
+
+```sh
+npx motion-mania@0.7.0 init ./videos/checks --template ui
+npx motion-mania@0.7.0 plan --project ./videos/checks --json
+npx motion-mania@0.7.0 frame --project ./videos/checks --at @contact
+npx motion-mania@0.7.0 review --project ./videos/checks --format all --scout --draft
+```
+
+Move `events.contact` in the demo's `storyboard.json` and rebuild. The cursor, menu press, command and click follow the same event. Open `scout.png` to see the fastest motion and closest edges between adjacent frames. Mark important elements with `data-scout="Pointer"` or use `--selector`.
+
+The [Celadon example](examples/ceramic/README.md) pairs the same controls and clock with a rendered Bloodshot camera move. The repository includes the clip and subject measurements. From the repository root, run `npx motion-mania@0.7.0 render --project examples/ceramic --format all`. Only creating a new native shot requires a separate Bloodshot checkout. See [the components, clock, scouting and Bloodshot guide](skills/motion-mania/references/production.md).
 
 ## Give your agent the skill
 
@@ -87,7 +102,7 @@ For a voiceover, write each shot's line in the storyboard, produce the voice wit
 
 | Command | Purpose |
 | --- | --- |
-| `init <directory>` | Create an editable starter with local fonts, GSAP, and original audio |
+| `init <directory> [--template ui]` | Create an editable starter or the UI demo with local fonts, GSAP and sound |
 | `skill <directory>` | Install the full agent skill and references |
 | `browser` | Download or locate the pinned backend's browser |
 | `doctor` | Check Node.js, FFmpeg, FFprobe, and browser availability |
@@ -96,6 +111,10 @@ For a voiceover, write each shot's line in the storyboard, produce the voice wit
 | `frame --at 4.2` | Capture one exact timestamp |
 | `proof [--at 3] [--seconds 1.5]` | Render the storyboard's hardest transition as a short moving test, at film speed and quarter speed, before building the rest |
 | `effects` | Add the image-transition and motion-blur library to an existing film |
+| `ui` | Add cursor, menu, typing, terminal and bar chart helpers to an existing film |
+| `scout [--selector CSS]` | Rank motion and framing by frame, save a labeled sheet and clean stills. Use `review --scout` to include them in a review |
+| `bloodshot render <film> --root DIR [--scout]` | Verify a trusted native film, optionally project its marked subjects, then create a silent plate for each chosen layout |
+| `bloodshot import <video> [--name NAME] [--at @event]` | Convert a local rendered shot to the project frame rate and return a timed video tag |
 | `review [--around 3,6.5] [--draft]` | Generate contact sheets, shot keyframes, transition strips, critique notes that carry forward the previous round's revisions, vertical safe-area guides and sampled text collisions, and an optional measured draft MP4 |
 | `review --against ref.mp4 [--at 1,4,8]` | Add a labelled reference/ours sheet and detected cut pacing; study grammar, never content or identity |
 | `capture <url>` | Capture site colours, fonts, assets, and screenshots; propose brand values without changing `brand.json`; reuse needs authorization |
@@ -128,6 +147,7 @@ videos/launch/
   brief.md
   brand.json
   storyboard.json
+  cues.json            # Optional seeded effects on the storyboard clock
   captions.json        # Optional imported captions
   src/                 # Editable HTML, CSS, and animation timeline
   assets/              # Local media, fonts, libraries, and provenance
@@ -144,6 +164,7 @@ Read the [authoring contract](skills/motion-mania/references/authoring.md), [sto
 
 Clone the repository for complete production examples; examples and videos are not included in the npm tarball.
 
+- [Celadon](examples/ceramic/README.md) demonstrates a timed native camera move under a responsive view switch, with source projections for the cup rim.
 - [Two sunsets](examples/two-sunsets): a 20-second explainer built on NASA photographs, with image transitions, a licensed recording, and no narration. [Review notes](examples/two-sunsets/review.md).
 - [Original launch demo](examples/launch): simple workflow introduction.
 - [Connected motion study](examples/launch-v2): a graphic surface becomes code, motion, review frames, and multiple formats. [Review notes](docs/video-v2-review.md).

@@ -19,6 +19,9 @@ test('initialization preserves existing files and succeeds in an empty directory
   await mkdir(target);
   await initProject(target);
   const original = await readFile(path.join(target, 'src/index.html'));
+  const { manifest } = await loadProject(target);
+  assert.equal(manifest.engine, `hyperframes@${createRequire(import.meta.url)('hyperframes/package.json').version}`);
+  assert.doesNotThrow(() => validateManifest({ ...manifest, engine: 'hyperframes@0.9.102' }));
   await assert.rejects(initProject(target), /nonempty/);
   assert.deepEqual(await readFile(path.join(target, 'src/index.html')), original);
   assert.ok((await readFile(path.join(target, 'assets/score.wav'))).length > 1000);

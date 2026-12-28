@@ -7,6 +7,7 @@ import { copyProvenance } from './copy-provenance.js';
 import { authoredSources } from './source.js';
 import { lintSource } from './lint.js';
 import { proofWarnings } from './proof.js';
+import { cueSheet, resolveEvents, resolveStarts } from './clock.js';
 
 const meaningful = value => typeof value === 'string' && value.trim().length > 0;
 const countWords = text => typeof text === 'string' ? text.trim().split(/\s+/).filter(Boolean).length : 0;
@@ -82,7 +83,8 @@ export function analyzeStoryboard(board, manifest) {
   if (boundaries.length > 24) warnings.push(`Automatic strips sample 24 of ${boundaries.length} transitions; use --around to inspect additional cuts.`);
   const narrationWords = shots.reduce((n, s) => n + countWords(s.narration), 0);
   const narration = narrationWords ? { words: narrationWords, wordsPerMinute: Math.round(narrationWords / manifest.duration * 60) } : undefined;
-  return { shots, automaticTransitions, ...(board.bpm ? { bpm: board.bpm, beatOffset: board.beatOffset ?? 0, beatGrid } : {}), warnings, unanswered: shots.reduce((n, s) => n + s.questions.length, 0), ...(narration ? { narration } : {}) };
+  const events = resolveEvents(board, manifest);
+  return { shots, automaticTransitions, ...(board.events !== undefined ? { events } : {}), ...(board.bpm ? { bpm: board.bpm, beatOffset: board.beatOffset ?? 0, beatGrid } : {}), warnings, unanswered: shots.reduce((n, s) => n + s.questions.length, 0), ...(narration ? { narration } : {}) };
 }
 
 export async function readStoryboard(project, { optional = false } = {}) {
@@ -99,12 +101,15 @@ export async function plan(project) {
   const provenance = await provenanceWarnings(project);
   const copy = await copyProvenance(project, board, captions?.captions);
   const sources = await authoredSources(project), sourceReports = sources.map(s => lintSource(s.source, s.file));
+  const html = sources.find(s => s.file === 'src/index.html')?.source ?? '';
+  resolveStarts(html, board.events ?? {});
+  const cues = html.includes('__CUES__') ? (await cueSheet(project, board.events ?? {})).cues : undefined;
   const voiceWithoutTiming = !captions && board.narration && sources.some(s => /<audio\b[^>]*(?:voice|narration)/i.test(s.source)) ? ['Voice take present without captions.json; import word timings to measure narration bounds. Audio duration alone cannot locate each shot’s words.'] : [];
   const sourceLint = { findings: sourceReports.flatMap(r => r.findings), waived: sourceReports.flatMap(r => r.waived) };
   const unproven = board.shots.length > 1 && !board.shots.some(s => s.hardest) ? ['No transition is marked hardest. Set "hardest": true on the shot whose entrance is most likely to fail, then run motion-mania proof before building the rest.'] : await proofWarnings(project, board);
   const warnings = [...board.warnings, ...unproven, ...voiceWithoutTiming, ...(captions?.warnings ?? []).map(w => `Captions: ${w}`), ...(narration?.warnings ?? []), ...provenance, ...copy.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`), ...sourceLint.findings.map(f => `${f.file}:${f.line} [${f.rule}] ${f.message}`)];
   return {
-    ok: true, project: project.root, ...board, warnings, copyProvenance: copy, sourceLint,
+    ok: true, project: project.root, ...board, ...(cues ? { cues } : {}), warnings, copyProvenance: copy, sourceLint,
     ...(captions ? { captions: { groups: captions.groups, words: captions.words, ...(narration ? { narration: narration.shots } : {}) } } : {}),
     creativeReview: 'pending', note: 'Timing is valid. Questions and warnings guide the agent; they are not a creative quality score.',
   };
@@ -112,7 +117,7 @@ export async function plan(project) {
 
 const cell = text => String(text).replaceAll('|', '\\|');
 
-export function critiqueTemplate(board, format, { audio, picture, safeArea, previous } = {}) {
+export function critiqueTemplate(board, format, { audio, picture, safeArea, previous, scout } = {}) {
   const verification = !previous ? [] : ['## Previous findings', '', `Previous review: ${previous.critique}`, '',
     ...(previous.findings.length
       ? ['Verify each item against this review\'s evidence: FIXED, PARTLY, or STILL PRESENT. Carry anything unresolved into the prioritized revisions below, and look for regressions the fixes caused.', '',
@@ -123,8 +128,11 @@ export function critiqueTemplate(board, format, { audio, picture, safeArea, prev
     : ['## Audio measurements', '', ...audio.warnings, ''];
   const pictured = !picture ? [] : ['## Picture measurements', '', `Draft: ${picture.heldSeconds}s frozen in holds of 0.6s or more; ${picture.dark.length} near-black range(s); ${picture.transients?.length ?? 0} pop/flash candidate(s).`, `Activity chart with cuts: ${path.basename(picture.chart)}`, ...picture.warnings.map(w => `- ${w}`), '', 'These locate picture changes; they do not judge pacing or intentional flashes.', ''];
   const safe = !safeArea ? [] : ['## Vertical safe area', '', ...safeArea.warnings.map(w => `- ${w}`), ...safeArea.findings.map(f => `- ${f.selector}: ${f.edges.join('/')} band, ${f.from}–${f.to}s (${f.occurrences} sampled collisions).`), '', 'Guides are approximate; inspect the phone preview and moving text.', ''];
+  const scouted = !scout ? [] : ['## Motion and framing', '', `Inspect ${path.basename(scout.contact)} and the adjacent frames.`, '',
+    ...scout.picks.map(p => `- ${p.at}s (frame ${p.frame}) · ${p.subject} · ${p.kind} · ${p.kind === 'fastest' ? p.stepPx + ' px/frame' : p.marginPx + ' px'}${p.edge ? ' at ' + p.edge : ''}${p.source === 'bloodshot' ? ' in ' + p.file + ' (source frame ' + p.sourceFrame + ', before cropping)' : ''}`),
+    ...scout.warnings.map(w => `- ${w}`), '', scout.scope, ''];
   const lines = [`# Review — ${format}`, '', 'Status: pending. Record only inspections actually performed.', '',
-    'Inspection: [ ] full-size frames [ ] phone-size sheet [ ] transition strips [ ] video playback [ ] audio audition', '', ...verification, ...measured, ...pictured, ...safe,
+    'Inspection: [ ] full-size frames [ ] phone-size sheet [ ] transition strips [ ] video playback [ ] audio audition', '', ...verification, ...scouted, ...measured, ...pictured, ...safe,
     '## Film-level decisions', '', 'Does the opening give a reason to watch? Is the product benefit demonstrated? Does the final hold make the next action clear?', '',
     '## Shot findings', ''];
   for (const shot of board?.shots ?? []) {

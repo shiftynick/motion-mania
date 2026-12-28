@@ -4,7 +4,7 @@ All operations report JSON on stdout; `--json` also requests structured error ou
 
 | Command | Behavior |
 | --- | --- |
-| `init <directory>` | Create a self-contained starter; refuse nonempty directories |
+| `init <directory> [--template ui]` | Create a self-contained starter or the seven-second UI example in an empty directory |
 | `skill <directory>` | Copy the full agent skill and references to an explicit directory; refuse nonempty targets |
 | `browser` | Explicitly download or locate the browser through the pinned HyperFrames backend |
 | `doctor` | Check Node, FFmpeg, FFprobe, and a discoverable Chrome binary; actual launch is tested by capture |
@@ -13,6 +13,11 @@ All operations report JSON on stdout; `--json` also requests structured error ou
 | `frame --at 4.2` | Capture one exact time into a new output directory |
 | `proof [--at 3] [--seconds 1.5]` | Render consecutive frames around the storyboard's `hardest` cut (or `--at`) as a silent MP4 at film speed, another at quarter speed, and a strip; 0.5–4 seconds |
 | `effects` | Add `assets/vendor/motion-fx.js` to an existing film and record its provenance; refuse to replace an edited or different copy |
+| `ui` | Add `assets/vendor/motion-ui.js` and record provenance. Preserve existing edits |
+| `scout [--selector CSS]` | Sample DOM motion and framing at every output frame. Save selected stills, `scout.png` and `report.json` |
+| `review --scout [--selector CSS]` | Include scout evidence and findings alongside ordinary review samples and critique |
+| `bloodshot render <film> --root DIR [--scout]` | Verify and render from a trusted source checkout, optionally capturing source projections |
+| `bloodshot import <video>` | Convert an existing local video into a silent plate without a native toolchain |
 | `review --around 3,6.5 --draft` | Capture uniform samples plus storyboard keyframes; cuts get automatic strips unless --around selects them; show vertical safe-area guides and sampled text collisions; optionally encode a measured draft |
 | `review --against ref.mp4 [--at 1,4,8]` | Add reference/ours stills, detected reference cuts and storyboard pacing to the review and critique; no creative similarity verdict |
 | `capture <url>` | Download site evidence with vision disabled, record provenance, and propose brand values; ownership and reuse authorization remain with the site owner |
@@ -32,7 +37,7 @@ All operations report JSON on stdout; `--json` also requests structured error ou
 | `captions --input transcript.json` | Import a word-timed transcript (JSON, SRT, or VTT) into `captions.json`; add `--max-words <n>` or `--replace` |
 | `prepare` | Produce a persistent prepared copy that native HyperFrames Studio can open |
 
-Project commands accept `--project <directory>`; rendering commands also accept `--format <name|all>`. `plan` and `captions` are independent of format. See [storyboard preflight](storyboard.md) for its schema and review behavior. The default project is the current directory; the default format is the first entry in the manifest. Time arguments are seconds within `[0, duration)`. `render` accepts `draft`, `looks`, or `delivery`.
+Project commands accept `--project <directory>`. Rendering commands also accept `--format <name|all>`. `plan` and `captions` are independent of format. See [storyboard preflight](storyboard.md) for the schema and review behavior. The default project is the current directory and the default format is the first entry in the manifest. Use seconds within `[0, duration)` or a named `@event` for `--at` and `--around`. `render` accepts `draft`, `looks`, or `delivery`. See [components, clock, scout and Bloodshot](production.md) for native flags and examples.
 
 `lint` accepts `--format <name|all>` because the backend sees prepared dimensions. Its `findings` preserve `file`, `line`, `rule`/`code`, `severity`, `origin`, and message; `waived` retains reasons. `plan` remains render-free and includes fast `sourceLint` and `copyProvenance` questions. See [static lint](authoring.md#static-lint) and [storyboard fields](storyboard.md).
 
@@ -64,7 +69,9 @@ Open the reported Studio URL. Prepared copies are snapshots of source: after edi
 
 ## Manifest v1
 
-`motion.json` contains `schemaVersion: 1`, a nonempty `name`, `engine: "hyperframes@0.9.102"`, `duration` in seconds (0 < duration <= 600), integer `fps` (1–120), optional boolean `audioRequired`, optional `loudness`, and a `formats` map. `loudness` overrides the audio target: `integrated` LUFS (default -14, suited to web and social video), `truePeak` dBTP ceiling (default -1), and `tolerance` LU (default 1). Use -16 for speech-led films on podcast-style platforms or -23 for EBU broadcast delivery. Calm films often sit better around -16 to -19 than at the punchy -14 default; see [creative direction](creative-direction.md#sound-has-a-job). Each format has even integer `width` and `height` between 64 and 3840. Format names contain lowercase letters, digits, and hyphens, begin with a letter, and cannot be `all`.
+`doctor` reports the installed renderer version. Projects that declare the earlier `hyperframes@0.9.102` value remain readable. Both declarations use the installed renderer. Recheck prior exports when migrating a film.
+
+`motion.json` contains `schemaVersion: 1`, a nonempty `name`, `engine: "hyperframes@0.10.46"`, `duration` in seconds (0 < duration <= 600), integer `fps` (1–120), optional boolean `audioRequired`, optional `loudness`, and a `formats` map. `loudness` overrides the audio target: `integrated` LUFS (default -14, suited to web and social video), `truePeak` dBTP ceiling (default -1), and `tolerance` LU (default 1). Use -16 for speech-led films on podcast-style platforms or -23 for EBU broadcast delivery. Calm films often sit better around -16 to -19 than at the punchy -14 default; see [creative direction](creative-direction.md#sound-has-a-job). Each format has even integer `width` and `height` between 64 and 3840. Format names contain lowercase letters, digits, and hyphens, begin with a letter, and cannot be `all`.
 
 Project paths are resolved from the project directory, independent of the caller's working directory. Source folders are fixed as `src/` and `assets/`. An optional `captions.json` in the project root is added to every build. Generated files go into `.motion/`, `reviews/`, and `out/`. Review runs have unique directories so prior evidence survives. MP4 metadata checks do not assess audio loudness, clipping, or creative quality.
 

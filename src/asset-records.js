@@ -1,7 +1,17 @@
-import { readFile, rename, rm } from 'node:fs/promises';
+import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { writeJson } from './project.js';
+
+// Use fixed asset subdirectories only and never follow a project symlink.
+export async function localDirectory(root, relative) {
+  let current = root;
+  for (const part of relative.split('/')) {
+    current = path.join(current, part);
+    await mkdir(current).catch(error => { if (error.code !== 'EEXIST') throw error; });
+    if (!(await lstat(current)).isDirectory()) throw new Error(`Media output must use local directories, not symlinks: ${current}`);
+  }
+  return current;
+}
 
 export async function recordAssets(project, entries, references = []) {
   const file = path.join(project.root, 'assets/manifest.json');
@@ -20,6 +30,6 @@ export async function recordAssets(project, entries, references = []) {
     for (const entry of references) if (!manifest.references.some(reference => reference.path === entry.path)) manifest.references.push(entry);
   }
   const temp = `${file}-${randomUUID()}.tmp`;
-  try { await writeJson(temp, manifest); await rename(temp, file); }
+  try { await writeFile(temp, JSON.stringify(manifest, null, 2) + '\n'); await rename(temp, file); }
   finally { await rm(temp, { force: true }); }
 }

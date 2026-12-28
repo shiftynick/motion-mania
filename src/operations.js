@@ -14,12 +14,14 @@ import { checkSafeArea, safeAreaMargins, safeAreaOverlay } from './safe-area.js'
 import { captionSampleTimes, readCaptions } from './captions.js';
 import { compareReference, referenceCritique } from './reference.js';
 import { proof as proveTransition, proofWarnings } from './proof.js';
+import { scoutBuild, scoutRows } from './scout.js';
+import { timestamp } from './clock.js';
 
 const buildProject = async (project, format, destination) => writeMotionAssertions(project, await buildSource(project, format, destination));
 const withBuild = (project, format, action) => withSourceBuild(project, format, async build => action(await writeMotionAssertions(project, build)));
 
-export function parseTimes(value, duration) {
-  const times = String(value).split(',').map(s => s.trim() === '' ? NaN : Number(s));
+export function parseTimes(value, duration, events = {}) {
+  const times = String(value).split(',').map(s => timestamp(s, events));
   if (!times.length || times.some(t => !Number.isFinite(t) || t < 0 || t >= duration)) throw new Error(`Timestamps must be >= 0 and < ${duration}`);
   return times;
 }
@@ -40,15 +42,30 @@ export async function snapshot(directory, output, times) {
 }
 
 async function sheet(frames, file, { width = 240, columns = 5, safeArea } = {}) {
-  const first = await sharp(frames[0].path).metadata();
-  const height = Math.round(width * first.height / first.width), label = 30, gap = 10;
+  const first = await sharp(frames.find(Boolean).path).metadata();
+  const height = Math.round(width * first.height / first.width), label = frames.some(f => f?.pick) ? 54 : 30, gap = 10;
   const cols = Math.min(columns, frames.length), rows = Math.ceil(frames.length / cols);
   const composites = [];
   for (const [i, frame] of frames.entries()) {
+    if (!frame) continue; // No neighbor before frame zero or beyond the last frame.
     const left = gap + i % cols * (width + gap), top = gap + Math.floor(i / cols) * (height + label + gap);
     composites.push({ input: await sharp(frame.path).resize(width, height).png().toBuffer(), left, top });
     if (safeArea) composites.push({ input: safeAreaOverlay(width, height, safeArea), left, top });
-    const svg = `<svg width="${width}" height="${label}"><rect width="100%" height="100%" fill="#191b19"/><text x="10" y="21" fill="#f3f0e7" font-size="15" font-family="sans-serif">${frame.time.toFixed(3)}s</text></svg>`;
+    const { pick } = frame;
+    const color = pick?.kind === 'overflow' ? '#ff896b' : '#ffd166';
+    let detail = '';
+    if (pick) {
+      if (pick.box) {
+        const box = pick.box, sx = width / first.width, sy = height / first.height;
+        const outline = `<svg width="${width}" height="${height}"><rect x="${box.x * sx}" y="${box.y * sy}" width="${box.width * sx}" height="${box.height * sy}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="6 3"/></svg>`;
+        composites.push({ input: Buffer.from(outline), left, top });
+      }
+      const subject = [...pick.subject].slice(0, 26).join('').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const metric = pick.kind === 'fastest' ? `${pick.stepPx} px/frame` : `${pick.marginPx} px ${pick.edge ?? ''}`;
+      const source = pick.source === 'bloodshot' ? 'Bloodshot source · ' : '';
+      detail = `<tspan dx="10" fill="${color}">${pick.kind} · ${metric}</tspan><tspan x="10" y="43">${source}${subject}</tspan>`;
+    } else if (frame.index !== undefined) detail = `<tspan dx="10" fill="#b4b7af">frame ${frame.index}</tspan>`;
+    const svg = `<svg width="${width}" height="${label}"><rect width="100%" height="100%" fill="#191b19"/><text x="10" y="21" fill="#f3f0e7" font-size="15" font-family="sans-serif">${frame.time.toFixed(3)}s${detail}</text></svg>`;
     composites.push({ input: Buffer.from(svg), left, top: top + height });
   }
   await sharp({ create: { width: cols * (width + gap) + gap, height: rows * (height + label + gap) + gap, channels: 3, background: '#191b19' } }).composite(composites).png().toFile(file);
@@ -57,8 +74,32 @@ async function sheet(frames, file, { width = 240, columns = 5, safeArea } = {}) 
 
 export const proof = (project, format, options) => proveTransition(project, format, { ...options, withBuild, snapshot, sheet });
 
+async function scoutEvidence(scan, frames, output) {
+  const picks = scan.at.map(time => ({
+    ...frames.find(f => f.time === time),
+    kinds: [...new Set(scan.picks.filter(p => p.at === time).map(p => p.kind))],
+  }));
+  const contact = await sheet(scoutRows(scan, picks), path.join(output, 'scout.png'), { width: 340, columns: 3 });
+  return { ...scan, contact, frames: picks };
+}
+
+export async function scout(project, format, options = {}) {
+  return withBuild(project, format, async build => {
+    const scan = await scoutBuild(build, project.manifest, format, options);
+    const parent = path.join(project.root, 'reviews');
+    await mkdir(parent, { recursive: true });
+    const directory = await mkdtemp(path.join(parent, `scout-${format}-`));
+    const frames = await snapshot(build, path.join(directory, 'frames'), scan.at);
+    const report = path.join(directory, 'report.json');
+    const result = { ok: true, ...await scoutEvidence(scan, frames, directory), report };
+    await writeJson(report, result);
+    return result;
+  });
+}
+
 export async function doctor() {
-  const checks = [{ name: 'Node.js', ok: Number(process.versions.node.split('.')[0]) >= 22, detail: process.version }];
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  const checks = [{ name: 'Node.js', ok: major > 22 || (major === 22 && minor >= 19), detail: process.version }];
   for (const command of ['ffmpeg', 'ffprobe']) {
     try { const r = await run(command, ['-version'], { quiet: true, timeout: 10_000 }); checks.push({ name: command, ok: true, detail: r.stdout.split('\n')[0] }); }
     catch (e) { checks.push({ name: command, ok: false, detail: e.message }); }
@@ -104,7 +145,7 @@ export async function previousReview(parent, format) {
   return reviewed ?? latest;
 }
 
-export async function review(project, format, { around, draft = false, against, referenceTimes } = {}) {
+export async function review(project, format, { around, draft = false, against, referenceTimes, scout = false, selector } = {}) {
   const storyboard = await readStoryboard(project, { optional: true });
   const captions = await readCaptions(project);
   const parent = path.join(project.root, 'reviews');
@@ -113,7 +154,10 @@ export async function review(project, format, { around, draft = false, against, 
   const output = await mkdtemp(path.join(parent, `${format}-`));
   return withBuild(project, format, async build => {
     const times = reviewTimes(project.manifest.duration, project.manifest.fps, around ?? storyboard?.automaticTransitions ?? [], [...storyboard?.shots.map(s => s.reviewAt) ?? [], ...(captions ? captionSampleTimes(captions.captions) : [])]);
-    const frames = await snapshot(build, path.join(output, 'frames'), times.all);
+    const scan = scout ? await scoutBuild(build, project.manifest, format, { selector }) : null;
+    const samples = scan ? [...new Set([...times.all, ...scan.at])].sort((a, b) => a - b) : times.all;
+    const frames = await snapshot(build, path.join(output, 'frames'), samples);
+    const scouting = scan ? await scoutEvidence(scan, frames, output) : undefined;
     const at = list => list.map(t => frames.find(f => f.time === t));
     const contact = await sheet(at(times.overview), path.join(output, 'contact-sheet.png'));
     const dimensions = project.manifest.formats[format];
@@ -131,8 +175,9 @@ export async function review(project, format, { around, draft = false, against, 
     }
     const reference = against ? await compareReference(project, format, build, output, against, { times: referenceTimes, storyboard }) : undefined;
     const report = { ok: true, format, ...(reference ? { reference } : {}), createdAt: new Date().toISOString(), manifest: project.manifest, contact, phone, ...(safeArea ? { safeArea } : {}), strips, frames, storyboard, transitionTimes: around ?? storyboard?.automaticTransitions ?? [], ...(captions ? { captions: { groups: captions.groups, warnings: captions.warnings } } : {}), ...(draftPath ? { draft: draftPath, audio, picture, delivery } : {}), ...(previous ? { previousCritique: previous.critique } : {}), creativeReview: 'pending', audioReview: 'pending', notes: 'Open the images and play the draft. Successful capture is not creative approval.' };
+    if (scouting) report.scout = scouting;
     await writeJson(path.join(output, 'report.json'), report);
-    await writeFile(path.join(output, 'critique.md'), critiqueTemplate(storyboard, format, { audio, picture, safeArea, previous }) + (reference ? referenceCritique(reference) : ''));
+    await writeFile(path.join(output, 'critique.md'), critiqueTemplate(storyboard, format, { audio, picture, safeArea, previous, scout: scouting }) + (reference ? referenceCritique(reference) : ''));
     return { ...report, report: path.join(output, 'report.json'), critique: path.join(output, 'critique.md') };
   });
 }

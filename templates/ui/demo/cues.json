@@ -1,0 +1,9 @@
+{
+  "seed": 17,
+  "cues": [
+    { "at": "contact", "effect": "click", "gainDb": -3 },
+    { "at": "run", "effect": "tick", "gainDb": -8 },
+    { "at": "counts", "effect": "whoosh", "duration": 0.42, "gainDb": -11 },
+    { "at": "verdict", "effect": "pop", "gainDb": -9 }
+  ]
+}

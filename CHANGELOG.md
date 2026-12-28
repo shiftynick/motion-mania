@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
+- Add `scout` and `review --scout` to find the fastest visible motion, tightest framing and overflow, with annotated neighboring frames.
+- Add `init --template ui` and `ui` for seekable typing, terminal, menu, cursor and bar chart animations.
+- Share frame-aligned storyboard events across GSAP, clip starts, sound effects, proofs and review times. The `__CUES__` placeholder rebuilds a seeded stem on each build.
+- Add optional `bloodshot render` and `bloodshot import` for silent video plates with source details, hashes and verified media. The Celadon example includes a rendered plate and native subject measurements.
+- Report the installed HyperFrames version (0.10.46) and its Node.js minimum (22.19.0). Older `hyperframes@0.9.102` project declarations still load.
 - Add `motion-fx.js`: seekable image transitions (`front`, `bands`, `split`, `coarse`), ink transfer, focus arrivals and motion blur. New films include it; `effects` adds it to existing ones. The transitions are adapted from Cinetic Studio (MIT).
 - Add `proof` and the storyboard field `hardest`: a short moving test of the riskiest transition. `plan` and `render` warn when it is missing.
 - The starter now exports 1080p at 60 fps with motion blur. Existing films keep their settings.

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { backendVersion } from './process.js';
 import { synthesize } from './sound.js';
+import { prepareClock } from './clock.js';
+import { uiSource, uiAsset } from './effects.js';
 import { analyzeCaptions, injectCaptions } from './captions.js';
 import { classifyLicense } from './media-licenses.js';
 
@@ -16,7 +18,8 @@ export const exists = async file => access(file).then(() => true, () => false);
 
 export function validateManifest(m) {
   if (!m || m.schemaVersion !== 1) throw new Error('motion.json requires schemaVersion: 1');
-  if (m.engine !== `hyperframes@${backendVersion}`) throw new Error(`This CLI requires engine hyperframes@${backendVersion}`);
+  // Existing projects created by 0.6 declared 0.9.102 even after the renderer was updated.
+  if (m.engine !== `hyperframes@${backendVersion}` && m.engine !== 'hyperframes@0.9.102') throw new Error(`This CLI requires engine hyperframes@${backendVersion}`);
   if (typeof m.name !== 'string' || !m.name.trim()) throw new Error('name must be a nonempty string');
   if (!Number.isFinite(m.duration) || m.duration <= 0 || m.duration > 600) throw new Error('duration must be > 0 and <= 600 seconds');
   if (!Number.isInteger(m.fps) || m.fps < 1 || m.fps > 120) throw new Error('fps must be an integer from 1 to 120');
@@ -51,23 +54,28 @@ export function selectFormats(project, selected) {
   return [name];
 }
 
-export async function initProject(directory) {
+export async function initProject(directory, { template = 'starter' } = {}) {
+  if (!['starter', 'ui'].includes(template)) throw new Error('--template must be starter or ui');
   const root = path.resolve(directory);
   if (await exists(root) && (await readdir(root)).length) throw new Error(`Refusing to initialize nonempty directory: ${root}`);
   await mkdir(path.dirname(root), { recursive: true });
   const staging = await mkdtemp(path.join(path.dirname(root), '.motion-init-'));
   try {
     await cp(starter, staging, { recursive: true });
+    if (template === 'ui') await cp(fileURLToPath(new URL('../templates/ui/demo/', import.meta.url)), staging, { recursive: true });
     await rename(path.join(staging, 'gitignore'), path.join(staging, '.gitignore'));
     await mkdir(path.join(staging, 'assets/vendor'), { recursive: true });
     await cp(require.resolve('gsap/dist/gsap.min.js'), path.join(staging, 'assets/vendor/gsap.min.js'));
     await cp(effects, path.join(staging, 'assets/vendor/motion-fx.js'));
+    await cp(uiSource, path.join(staging, 'assets', uiAsset.path));
     await writeFile(path.join(staging, 'assets/vendor/GSAP-LICENSE.txt'), `GSAP ${gsapVersion}. Copyright GreenSock. Original license header preserved in gsap.min.js.\nLicense terms: https://gsap.com/standard-license/\n`);
     const assetsManifestPath = path.join(staging, 'assets/manifest.json');
     const assetsManifest = JSON.parse(await readFile(assetsManifestPath, 'utf8'));
     assetsManifest.assets.find(asset => asset.path === 'vendor/gsap.min.js').origin = `gsap npm package ${gsapVersion}`;
+    assetsManifest.assets.push(uiAsset);
+    if (template === 'ui') assetsManifest.assets = assetsManifest.assets.filter(asset => asset.path !== 'score.wav');
     await writeJson(assetsManifestPath, assetsManifest);
-    await synthesize(path.join(staging, 'assets/score.wav'));
+    if (template === 'starter') await synthesize(path.join(staging, 'assets/score.wav'));
     await rename(staging, root);
     return { ok: true, project: root, manifest: path.join(root, 'motion.json') };
   } finally { await rm(staging, { recursive: true, force: true }); }
@@ -91,6 +99,8 @@ export async function buildProject(project, format, destination) {
   await cp(path.join(project.root, 'assets'), path.join(destination, 'assets'), { recursive: true });
   const filename = path.join(destination, 'index.html');
   let html = await readFile(filename, 'utf8');
+  html = await prepareClock(project, html, destination);
+  html = html.replaceAll('__FORMAT__', format);
   // HyperFrames' static contract checker reads inline authoring code. Keep editable
   // JS separate in source, but embed this known entry in the prepared composition.
   if (html.includes('<script src="scene.js"></script>')) {

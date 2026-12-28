@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "engine": "hyperframes@0.10.46",
+  "name": "Celadon",
+  "duration": 5,
+  "fps": 30,
+  "audioRequired": true,
+  "formats": {
+    "landscape": {
+      "width": 1920,
+      "height": 1080
+    },
+    "vertical": {
+      "width": 1080,
+      "height": 1920
+    }
+  },
+  "loudness": {
+    "integrated": -23,
+    "truePeak": -1
+  }
+}

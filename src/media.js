@@ -1,9 +1,9 @@
-import { link, lstat, mkdir, open, readFile, realpath, rm } from 'node:fs/promises';
+import { link, lstat, open, readFile, realpath, rm } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import path from 'node:path';
-import { recordAssets } from './asset-records.js';
+import { localDirectory, recordAssets } from './asset-records.js';
 import { attributionText, classifyLicense, commercialLicenses, licenseAllowed } from './media-licenses.js';
 import { resolveKey } from './credentials.js';
 
@@ -173,16 +173,6 @@ async function download(candidate, temp, options) {
     throw new Error(`Media download failed: ${error.message}`);
   } finally { await file.close(); }
   return { sha256: hash.digest('hex'), bytes };
-}
-
-async function localDirectory(root, relative) {
-  let current = root;
-  for (const part of relative.split('/')) {
-    current = path.join(current, part);
-    await mkdir(current).catch(error => { if (error.code !== 'EEXIST') throw error; });
-    if ((await lstat(current)).isSymbolicLink() || !(await lstat(current)).isDirectory()) throw new Error(`Media output must use local directories, not symlinks: ${current}`);
-  }
-  return current;
 }
 
 export async function fetchMedia(project, id, { type, name, allowRestricted = false, fetch: fetcher = globalThis.fetch, apiKey, lookup: resolver = lookup } = {}) {

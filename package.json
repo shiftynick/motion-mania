@@ -1,6 +1,6 @@
 {
   "name": "motion-mania",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "An agent skill and review toolkit for HyperFrames motion videos",
   "type": "module",
   "bin": {
@@ -15,11 +15,11 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:integration": "node --test test/integration/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 test/integration/*.test.js",
     "demo:render": "node src/cli.js render --project examples/launch --format all",
     "demo:review": "node src/cli.js review --project examples/launch",
     "test:package": "node scripts/package-smoke.mjs",
@@ -27,8 +27,11 @@
     "check": "npm test && npm run test:integration && npm run test:package"
   },
   "dependencies": {
+    "@hono/node-server": "2.1.11",
     "gsap": "3.15.1",
+    "hono": "4.13.23",
     "hyperframes": "0.10.46",
+    "puppeteer-core": "25.19.0",
     "sharp": "0.35.6"
   },
   "license": "MIT",

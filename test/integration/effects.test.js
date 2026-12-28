@@ -6,6 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { proof, snapshot, verify } from '../../src/operations.js';
 import { initProject, loadProject, withBuild } from '../../src/project.js';
+import { scoutBuild } from '../../src/scout.js';
 
 test('image transitions start on the outgoing picture, finish on the incoming one, and survive audio and reverse seeks', { timeout: 240_000 }, async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'motion-fx-'));
@@ -21,6 +22,11 @@ MotionFX.plates(tl, '#c', { fps: 30, duration: 5, plates: [{ image: '#a' }, ...[
 window.__timelines = { fx: tl };`);
   await writeFile(path.join(film, 'storyboard.json'), JSON.stringify({ shots: [{ from: 0, to: 1, name: 'A', action: 'Hold' }, { from: 1, to: 5, name: 'B', action: 'Change', hardest: true }] }));
   const project = await loadProject(film);
+  // Uploading a local image to a WebGL texture requires a single origin.
+  const scan = await withBuild(project, 'landscape', build => scoutBuild(build, project.manifest, 'landscape', { selector: '#c' }));
+  assert.equal(scan.tightest.marginPx, 0);
+  assert.equal(scan.subjects[0].visibleFrames, 150);
+  assert.deepEqual(scan.warnings, []);
   // Start each check in a fresh session on a cut, where the first texture upload happens.
   const middle = async time => withBuild(project, 'landscape', async build => {
     const [frame] = await snapshot(build, path.join(root, `shot-${time}`), [time]);

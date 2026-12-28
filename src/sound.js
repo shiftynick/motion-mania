@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { renderCues, wavBuffer } from './sound-kit.js';
+import { projectEvents, resolveCues } from './clock.js';
 
 // Original, deterministic 120 BPM demo score. No model API or external music.
 // Soft saturation keeps peaks under the ceiling while the rendered mix lands near -14 LUFS.
@@ -47,7 +48,7 @@ export { effect, effects, peakIndex, renderCues, wavBuffer } from './sound-kit.j
 
 export async function soundReport(project, input, output = 'assets/cues.wav') {
   if (!input) throw new Error('sound requires --input <cues.json>');
-  const sheet = JSON.parse(await readFile(path.resolve(input), 'utf8'));
+  const sheet = resolveCues(JSON.parse(await readFile(path.resolve(input), 'utf8')), await projectEvents(project));
   const assets = path.join(project.root, 'assets'), file = path.resolve(project.root, output), relative = path.relative(assets, file);
   if (!relative || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || path.extname(file).toLowerCase() !== '.wav') throw new Error('--output must be a WAV inside the project assets/ directory.');
   const result = renderCues(sheet, { duration: project.manifest.duration, fps: project.manifest.fps });

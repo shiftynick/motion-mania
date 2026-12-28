@@ -1,0 +1,98 @@
+{
+  "assets": [
+    {
+      "path": "fonts/LiberationSans-Regular.ttf",
+      "origin": "Liberation Fonts",
+      "license": "fonts/OFL.txt"
+    },
+    {
+      "path": "fonts/LiberationSans-Bold.ttf",
+      "origin": "Liberation Fonts",
+      "license": "fonts/OFL.txt"
+    },
+    {
+      "path": "vendor/gsap.min.js",
+      "origin": "gsap npm package 3.15.1",
+      "license": "vendor/GSAP-LICENSE.txt"
+    },
+    {
+      "path": "vendor/motion-ui.js",
+      "origin": "Motion Mania templates/ui/motion-ui.js",
+      "license": "MIT (full notice in the file header)",
+      "usage": "Seekable UI animation components"
+    },
+    {
+      "path": "bloodshot/rim-landscape.mp4",
+      "origin": "Bloodshot render of celadon",
+      "usage": "Silent video plate",
+      "sha256": "cfbbbf5647c3d37ef629d5802db1860e591e22fd5e5ee586e765034418b0ac54",
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "frames": 60,
+        "duration": 2
+      },
+      "bloodshot": {
+        "film": "celadon",
+        "revision": "3942ce1aaeccad78dc9d7179ea95bd63806da70e",
+        "args": [
+          "--size",
+          "1920x1080",
+          "--fps",
+          "30",
+          "--set",
+          "glaze=0.18",
+          "--set",
+          "key_width=3.6"
+        ],
+        "verifiedFrames": 60,
+        "scout": {
+          "from": 0,
+          "to": 60,
+          "width": 1920,
+          "height": 1080,
+          "fps": 30,
+          "subjects": [
+            {
+              "subject": "Rim",
+              "frames": 60,
+              "in_frame": 60,
+              "first": 0,
+              "last": 59,
+              "behind_eye": false,
+              "bounds_uv": [
+                0.25756037,
+                0.14173621,
+                0.7558615,
+                0.47247136
+              ],
+              "min_margin_px": 153.0751,
+              "tightest": 46,
+              "zoom_to_90pct": 1.2560577,
+              "peak_step_px": 3.60253,
+              "fastest": 23,
+              "at": "f0,f46,f23,f59"
+            }
+          ]
+        },
+        "samplesPerPixel": "32"
+      },
+      "sourceUrl": "https://github.com/anomalyco/bloodshot/blob/3942ce1aaeccad78dc9d7179ea95bd63806da70e/src/examples/flagship/celadon.blood",
+      "license": "bloodshot/LICENSE.txt",
+      "attribution": "Rendered from Celadon, MIT, Copyright (c) 2026 Anomaly."
+    },
+    {
+      "path": "bloodshot/profile.webp",
+      "origin": "Frame 0 of bloodshot/rim-landscape.mp4",
+      "license": "bloodshot/LICENSE.txt",
+      "usage": "Hold the camera pose outside the clip."
+    },
+    {
+      "path": "bloodshot/rim.webp",
+      "origin": "Frame 59 of bloodshot/rim-landscape.mp4",
+      "license": "bloodshot/LICENSE.txt",
+      "usage": "Hold the camera pose outside the clip."
+    }
+  ]
+}

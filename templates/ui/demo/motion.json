@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "engine": "hyperframes@0.10.46",
+  "name": "Run checks",
+  "duration": 7,
+  "fps": 60,
+  "audioRequired": true,
+  "loudness": { "integrated": -24, "truePeak": -1 },
+  "formats": {
+    "landscape": { "width": 1920, "height": 1080 },
+    "vertical": { "width": 1080, "height": 1920 }
+  }
+}

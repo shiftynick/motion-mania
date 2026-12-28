@@ -37,6 +37,8 @@ Narration above about 160 words per minute generates a pace warning, and three o
 
 ## Beat grid
 
+For actions shared by animation and sound, [declare named events](production.md#one-clock-for-picture-and-sound) alongside `shots`. `plan` reports each resolved frame and second and validates the cue sheet if the film uses `__CUES__`.
+
 Optional `bpm` is positive and at most 1000. `beatOffset` is the first beat's composition time in seconds (default 0; negative values are allowed for trimmed music). These names match the `beats` report. Convert file-relative detection times by adding the music clip start and subtracting its media trim. Every internal shot entrance is checked against whole, half, and quarter beats. Each cumulative beat time is calculated from the original offset and rounded once to the film's frame grid. A cut more than one frame away produces a warning with the nearest beat time and signed frame offset. `beatGrid` records `shot`, `time`, `nearestBeat`, `nearestFrame`, `offsetFrames`, and the quarter-beat `subdivision` index.
 
 Set `offBeat: true` or a reason such as `"Title deliberately anticipates the accent"` on the incoming shot to skip that entrance. The grid does not establish musical meter, downbeats, changing tempo, or whether a cut feels right. It does not retime or generate source or sound.

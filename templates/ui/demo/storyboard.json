@@ -1,0 +1,35 @@
+{
+  "bpm": 120,
+  "events": {
+    "question": 0.1,
+    "contact": { "beat": 3 },
+    "command": { "after": "contact", "offsetFrames": 24 },
+    "run": { "beat": 6 },
+    "counts": { "after": "run", "offsetFrames": 20 },
+    "verdict": { "beat": 10 }
+  },
+  "shots": [
+    {
+      "from": 0, "to": 3, "name": "Choose a command",
+      "copy": "Ready to ship?",
+      "goal": "Start a test run with one action.",
+      "focalPoint": "The pointer on Run checks.",
+      "action": "Select Run checks. The terminal types check --all.",
+      "transition": "The command resolves into a count of passing checks.",
+      "sound": "Click on the press.",
+      "reviewAt": 1.45
+    },
+    {
+      "from": 3, "to": 7, "name": "Read the result",
+      "goal": "Show which checks passed.",
+      "copy": "All checks passed.",
+      "focalPoint": "The passing checks, then the verdict.",
+      "action": "Three bars grow from a shared zero. The result replaces the question.",
+      "transition": "Hold for reading.",
+      "sound": "Tick at the result and a pop on the verdict.",
+      "reviewAt": 6,
+      "hold": "Read the final result",
+      "hardest": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Authoring contract
 
-The installed toolkit pins HyperFrames 0.9.102. Its official references are [HyperFrames core](https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes-core) and [CLI documentation](https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes-cli). Upstream main may describe newer behavior; check the installed CLI's `--help` before relying on a new feature.
+The installed toolkit pins HyperFrames 0.10.46. Its official references are [HyperFrames core](https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes-core) and [CLI documentation](https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes-cli). Upstream main may describe newer behavior; check the installed CLI's `--help` before relying on a new feature.
 
 ## Source and build
 
@@ -14,6 +14,8 @@ The installed toolkit pins HyperFrames 0.9.102. Its official references are [Hyp
 Plugin additions are optional; see [GSAP plugins](gsap-plugins.md) for local copies and a rendered SplitText/DrawSVG/MorphSVG/CustomEase example. Its font-ready callback registers only after construction and was tested without captions. The caption injection below still requires synchronous registration; pre-authored spans remain useful for that path.
 
 ## Timing and layout
+
+Name shared action times in `storyboard.json`. Use `MotionClock.at('press')` in GSAP, `data-start="@press"` on clips and `"at": "press"` in effect cues. The optional `__FORMAT__` token in the HTML expands to the layout name. See [components, clock and video plates](production.md).
 
 The renderer seeks arbitrary times. Do not use wall-clock timers, unseeded randomness, accumulating simulation state, or infinite loops to determine rendered state. If noise is needed, derive it from stable inputs rather than a generator advanced differently on each seek.
 

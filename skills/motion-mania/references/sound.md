@@ -4,6 +4,8 @@ Give sound a job in the storyboard's free-text `sound` field: establish a mood, 
 
 ## Seeded effects and cue sheets
 
+Use a number of seconds or the name of a storyboard event for each cue's `at`. For automatic retiming, put `cues.json` beside `motion.json` and use `src="__CUES__"` on an audio track starting at zero. Each build regenerates its own WAV. See [shared events](production.md#one-clock-for-picture-and-sound).
+
 `motion-mania sound --project ./film --input ./film/cues.json --json` writes `assets/cues.wav` and records reproducible provenance in `assets/manifest.json`. `--output assets/reveals.wav` selects another WAV inside the project's assets directory; it replaces that asset. Input paths are relative to the caller; output paths are relative to the project. The command does not add an audio element or edit the storyboard.
 
 ```json
@@ -74,4 +76,4 @@ This tested pattern attenuates a voice band in the bed during speech. Select fre
 
 Automation times are seconds relative to the bed's start. Start the reduction before the line, restore it after the line, and preserve low-band energy instead of turning the whole score down. In a rendered two-tone probe, this chain reduced the 1800 Hz mixed band by 6 dB during the voice while changing 220 Hz by only 0.23 dB. A flat volume lane at 0.25 reduced the low band by 12 dB. A `volume` lane uses absolute gain values; avoid competing GSAP volume tweens.
 
-For level matching before mixing, run `npx hyperframes@0.9.102 normalize-audio <prepared-directory> --reference voice --target bed --write --json`. The tested command persisted `data-volume` and matched the bed's projected integrated loudness to the reference; that establishes equal loudness, so lower the bed afterward to sit under speech. An absolute target uses `--lufs=-14` (the equals sign is required for negative values). This command adjusts source gain, caps it at true-peak headroom, and does not guarantee a mastered final mix. Prepared directories are disposable: copy wanted attribute changes back to `src/index.html`, render, and measure the combined MP4.
+For level matching before mixing, run `npx hyperframes@0.10.46 normalize-audio <prepared-directory> --reference voice --target bed --write --json`. The tested command persisted `data-volume` and matched the bed's projected integrated loudness to the reference; that establishes equal loudness, so lower the bed afterward to sit under speech. An absolute target uses `--lufs=-14` (the equals sign is required for negative values). This command adjusts source gain, caps it at true-peak headroom, and does not guarantee a mastered final mix. Prepared directories are disposable: copy wanted attribute changes back to `src/index.html`, render, and measure the combined MP4.

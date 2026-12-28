@@ -5,8 +5,8 @@ import { parseArgs } from 'node:util';
 import { plan } from './storyboard.js';
 import { lint } from './lint.js';
 import { initProject, installSkill, loadProject, selectFormats } from './project.js';
-import { installEffects } from './effects.js';
-import { captureFrame, doctor, parseTimes, prepare, proof, render, review, verify } from './operations.js';
+import { installEffects, installUI } from './effects.js';
+import { captureFrame, doctor, parseTimes, prepare, proof, render, review, scout, verify } from './operations.js';
 import { audioReport } from './audio.js';
 import { soundReport } from './sound.js';
 import { beatsReport } from './beats.js';
@@ -17,11 +17,13 @@ import { importCaptions } from './captions.js';
 import { readStoryboard } from './storyboard.js';
 import { searchMedia, fetchMedia, mediaCredits } from './media.js';
 import { keysCommand } from './keys.js';
+import { bloodshot } from './bloodshot.js';
+import { projectEvents } from './clock.js';
 
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const help = `Motion Mania ${version} — HyperFrames production helpers
 
-  motion-mania init <directory>                   Create the editable 15s starter
+  motion-mania init <directory> [--template ui]   Create the 15s starter or the UI demo
   motion-mania skill <directory>                 Install the agent skill without overwriting
   motion-mania browser                           Download/locate the pinned browser
   motion-mania doctor                            Check required local dependencies
@@ -30,6 +32,10 @@ const help = `Motion Mania ${version} — HyperFrames production helpers
   motion-mania frame --at 4.2                     Capture an exact timestamp
   motion-mania proof [--at 3] [--seconds 1.5]     Moving test of the hardest transition
   motion-mania effects                           Add the transitions and motion-blur library
+  motion-mania ui                                Add seekable UI animation components
+  motion-mania scout [--selector ".subject"]     Find fastest motion, closest edges and overflow
+  motion-mania bloodshot render <film> --root DIR  Verify and render a trusted Bloodshot film
+  motion-mania bloodshot import <video>           Import a silent video plate without Bloodshot
   motion-mania review [--around 3,6.5] [--draft]   Contact sheets, strips, optional MP4
   motion-mania capture <url>                      Capture brand candidates; authorization required
   motion-mania media search <query> --type audio|image|video  Find licensed media
@@ -48,6 +54,11 @@ const help = `Motion Mania ${version} — HyperFrames production helpers
   motion-mania prepare                           Build a directory for HyperFrames Studio
 
 review --against <video> adds reference grammar evidence; --at selects comparison times.
+Use seconds or @event for --at and --around. Names come from storyboard.json events.
+review --scout adds motion and framing picks. Use --selector for a CSS selector or mark data-scout subjects.
+bloodshot accepts --name and --at <seconds|@event>. render also accepts --format, --set NAME=VALUE
+(repeatable), --from-frame N, --frames N and --scout for native Stage.subject marks.
+BLOODSHOT_ROOT can supply the trusted source checkout.
 Shared options: --project <directory> (default .), --format <name|all>, --json
 Quality: draft | looks | delivery. init refuses nonempty directories.
 verify accepts --caption-zone <fractional-band>; see the command reference.
@@ -60,17 +71,13 @@ Edit src/, assets/, and motion.json; generated work lives in .motion/, reviews/,
 No model API is invoked. review produces evidence, not a creative verdict.
 `;
 
-const proofTime = (value, duration) => {
-  const times = parseTimes(value, duration);
-  if (times.length > 1) throw new Error('proof accepts one timestamp');
-  return times[0];
-};
-
 const raw = process.argv.slice(2);
 const wantsJson = raw.includes('--json');
 try {
   const { values, positionals } = parseArgs({ args: raw, allowPositionals: true, strict: true, options: {
-    against: { type: 'string' }, 'caption-zone': { type: 'string' }, project: { type: 'string' }, format: { type: 'string' }, at: { type: 'string' }, around: { type: 'string' },
+    scout: { type: 'boolean' }, selector: { type: 'string' },
+    root: { type: 'string' }, set: { type: 'string', multiple: true }, 'from-frame': { type: 'string' }, frames: { type: 'string' },
+    template: { type: 'string' }, against: { type: 'string' }, 'caption-zone': { type: 'string' }, project: { type: 'string' }, format: { type: 'string' }, at: { type: 'string' }, around: { type: 'string' },
     type: { type: 'string' }, category: { type: 'string' }, limit: { type: 'string' }, name: { type: 'string' }, 'allow-restricted': { type: 'boolean' }, validate: { type: 'boolean' }, all: { type: 'boolean' },
     seconds: { type: 'string' }, master: { type: 'boolean' }, output: { type: 'string' }, quality: { type: 'string' }, draft: { type: 'boolean' }, input: { type: 'string' }, 'max-words': { type: 'string' }, replace: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
@@ -78,7 +85,15 @@ try {
   if (values.version) { process.stdout.write(wantsJson ? JSON.stringify({ version }) + '\n' : version + '\n'); }
   else if (values.help || !command) { process.stdout.write(help); }
   else {
-    const allowed = { init: [], skill: [], browser: [], doctor: [], plan: ['project'], lint: ['project','format'], frame: ['project','format','at'], proof: ['project','format','at','seconds'], effects: ['project'], review: ['project','format','around','draft','against','at'], capture: ['project'], variants: ['project','format','quality','at'], verify: ['project','format','caption-zone'], render: ['project','format','quality'], prepare: ['project','format'], audio: ['project','format','input','master'], sound: ['project','input','output'], beats: ['project','input'], picture: ['project','format','input'], captions: ['project','input','max-words','replace'] };
+    const allowed = {
+      init: ['template'], skill: [], browser: [], doctor: [], plan: ['project'], lint: ['project','format'],
+      frame: ['project','format','at'], proof: ['project','format','at','seconds'], effects: ['project'], ui: ['project'],
+      scout: ['project','format','selector'], review: ['project','format','around','draft','against','at','scout','selector'],
+      capture: ['project'], variants: ['project','format','quality','at'], verify: ['project','format','caption-zone'],
+      render: ['project','format','quality'], prepare: ['project','format'], audio: ['project','format','input','master'],
+      sound: ['project','input','output'], beats: ['project','input'], picture: ['project','format','input'],
+      captions: ['project','input','max-words','replace'],
+    };
     if (command === 'media') {
       const subcommands = { search: ['type', 'category', 'limit', 'allow-restricted'], fetch: ['project', 'type', 'name', 'allow-restricted'], credits: ['project', 'all'] };
       if (!subcommands[positionals[1]]) throw new Error('Usage: motion-mania media search <query> --type audio|image|video | fetch <id> --project DIR | credits --project DIR');
@@ -91,11 +106,16 @@ try {
       if (!Object.hasOwn(subcommands, positionals[1]) || positionals.length !== (['set', 'remove'].includes(positionals[1]) ? 3 : 2)) throw new Error('Usage: motion-mania keys set <provider> [--validate] | list | remove <provider> | path; supply keys only through stdin or the hidden prompt.');
       allowed.keys = subcommands[positionals[1]];
     }
-    if (!allowed[command]) throw new Error(`Unknown command: ${command}`);
+    if (command === 'bloodshot') {
+      const common = ['project', 'name', 'at'];
+      if (positionals.length !== 3 || !['render','import'].includes(positionals[1])) throw new Error('Usage: motion-mania bloodshot render <film> --root DIR | bloodshot import <file>');
+      allowed.bloodshot = positionals[1] === 'render' ? [...common, 'root', 'set', 'format', 'from-frame', 'frames', 'scout'] : common;
+    }
+    if (!Object.hasOwn(allowed, command)) throw new Error(`Unknown command: ${command}`);
     for (const key of Object.keys(values)) if (!['json','help', ...allowed[command]].includes(key)) throw new Error(`--${key} is not supported by ${command}${command === 'media' ? ` ${positionals[1]}` : ''}`);
-    if (!['media', 'keys'].includes(command) && positionals.length !== (['init', 'skill', 'capture'].includes(command) ? 2 : 1)) throw new Error(['init', 'skill', 'capture'].includes(command) ? `Usage: motion-mania ${command} <${command === 'capture' ? 'url' : 'directory'}>` : 'Unexpected positional argument');
+    if (!['media', 'keys', 'bloodshot'].includes(command) && positionals.length !== (['init', 'skill', 'capture'].includes(command) ? 2 : 1)) throw new Error(['init', 'skill', 'capture'].includes(command) ? `Usage: motion-mania ${command} <${command === 'capture' ? 'url' : 'directory'}>` : 'Unexpected positional argument');
     let result;
-    if (command === 'init') result = await initProject(positionals[1]);
+    if (command === 'init') result = await initProject(positionals[1], { template: values.template });
     else if (command === 'skill') result = await installSkill(positionals[1]);
     else if (command === 'keys') result = await keysCommand(positionals[1], positionals[2], { validate: values.validate });
     else if (command === 'media') {
@@ -114,10 +134,15 @@ try {
     else if (command === 'doctor') result = await doctor();
     else {
       const project = await loadProject(values.project ?? '.');
-      if (command === 'capture') {
+      if (command === 'bloodshot') {
+        result = await bloodshot(project, positionals[1], positionals[2], {
+          root: values.root, format: values.format, name: values.name, set: values.set, at: values.at,
+          fromFrame: values['from-frame'], frames: values.frames, scout: values.scout,
+        });
+      } else if (command === 'capture') {
         result = { command, project: project.root, ...await captureBrand(project, positionals[1]) };
-      } else if (command === 'effects') {
-        result = { command, project: project.root, ...await installEffects(project) };
+      } else if (command === 'effects' || command === 'ui') {
+        result = { command, project: project.root, ...await (command === 'ui' ? installUI(project) : installEffects(project)) };
       } else if (command === 'plan') {
         result = await plan(project);
       } else if (command === 'sound' || command === 'beats') {
@@ -131,18 +156,20 @@ try {
         const formats = selectFormats(project, values.format);
         if (['audio', 'picture'].includes(command) && values.input !== undefined && formats.length > 1) throw new Error('--input analyzes one file; choose a single --format for its label');
         if (command === 'review' && values.at !== undefined && values.against === undefined) throw new Error('review --at requires --against; use --around for transition strips');
-        if (command === 'frame' && values.at === undefined) throw new Error('frame requires --at <seconds>');
-        const at = command === 'frame' ? parseTimes(values.at, project.manifest.duration) : [];
-        if (command === 'variants' && values.at !== undefined && parseTimes(values.at, project.manifest.duration).length !== 1) throw new Error('variants accepts one comparison timestamp');
-        if (at.length > 1) throw new Error('frame accepts one timestamp; use review for multiple frames');
-        const around = values.around === undefined ? undefined : parseTimes(values.around, project.manifest.duration);
+        if (command === 'review' && values.selector !== undefined && !values.scout) throw new Error('review --selector requires --scout');
+        if (command === 'frame' && values.at === undefined) throw new Error('frame requires --at <seconds|@event>');
+        const events = [values.at, values.around].some(s => s?.includes('@')) ? await projectEvents(project) : {};
+        const times = value => value === undefined ? undefined : parseTimes(value, project.manifest.duration, events);
+        const at = times(values.at), around = times(values.around);
+        if (command !== 'review' && at?.length > 1) throw new Error(`${command} accepts one timestamp; use review for multiple frames`);
         const results = [];
         for (const format of formats) {
           const handlers = {
             frame: () => captureFrame(project, format, at[0]),
-            proof: () => proof(project, format, { at: values.at === undefined ? undefined : proofTime(values.at, project.manifest.duration), seconds: values.seconds === undefined ? undefined : Number(values.seconds) }),
-            review: () => review(project, format, { around, draft: values.draft, against: values.against, referenceTimes: values.at === undefined ? undefined : parseTimes(values.at, project.manifest.duration) }),
-            variants: () => renderVariants(project, format, values.quality, values.at === undefined ? undefined : parseTimes(values.at, project.manifest.duration)[0]),
+            proof: () => proof(project, format, { at: at?.[0], seconds: values.seconds === undefined ? undefined : Number(values.seconds) }),
+            scout: () => scout(project, format, { selector: values.selector }),
+            review: () => review(project, format, { around, draft: values.draft, against: values.against, referenceTimes: at, scout: values.scout, selector: values.selector }),
+            variants: () => renderVariants(project, format, values.quality, at?.[0]),
             verify: () => verify(project, format, { captionZone: values['caption-zone'] }),
             lint: () => lint(project, format),
             render: () => render(project, format, values.quality),

@@ -34,16 +34,27 @@ export function effect(kind, { seed = 1, duration = effects[kind], rate = 48000 
   return { samples, rate, peakAt: peakIndex(samples) / rate, duration: samples.length / rate };
 }
 
-export function renderCues(sheet, { duration = sheet?.duration, fps = sheet?.fps ?? 30, rate = 48000 } = {}) {
+export function validateCues(sheet, { duration = sheet?.duration, fps = sheet?.fps ?? 30, rate = 48000 } = {}) {
   if (!sheet || !Array.isArray(sheet.cues) || sheet.cues.length > 1000 || !finite(duration, 0.02, 600) || !Number.isInteger(fps) || fps < 1 || fps > 120 || !Number.isInteger(rate) || rate < 8000 || rate > 96000) throw new Error('Cue sheet requires cues (up to 1000), duration 0.02..600s, fps 1..120, and rate 8000..96000.');
   const seed = sheet.seed ?? 1;
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Cue sheet seed must be an unsigned 32-bit integer.');
-  const samples = new Float32Array(Math.round(duration * rate)), cues = [], warnings = [];
   for (const [index, cue] of sheet.cues.entries()) {
     if (!cue || !finite(cue.at, 0, duration) || cue.at >= duration || !finite(cue.gainDb ?? 0, -60, 12) || !Number.isInteger(cue.leadFrames ?? 0) || (cue.leadFrames ?? 0) < 0 || (cue.leadFrames ?? 0) > 120) throw new Error(`Cue ${index + 1}: at must be within the film, gainDb -60..12, leadFrames 0..120.`);
-    const generated = effect(cue.effect, { seed: cue.seed ?? ((seed + index) >>> 0), duration: cue.duration ?? effects[cue.effect], rate });
+    if (typeof cue.effect !== 'string' || !Object.hasOwn(effects, cue.effect)) throw new Error(`Cue ${index + 1}: unknown effect '${cue.effect}'`);
+    if (!finite(cue.duration ?? effects[cue.effect], 0.02, 30) || !Number.isInteger(cue.seed ?? seed) || (cue.seed ?? seed) < 0 || (cue.seed ?? seed) > 0xffffffff) throw new Error(`Cue ${index + 1}: duration must be 0.02..30s and seed an unsigned 32-bit integer.`);
     const peakSample = Math.round((cue.at - (cue.leadFrames ?? 0) / fps) * rate);
     if (peakSample < 0) throw new Error(`Cue ${index + 1}: leadFrames places its peak before the film starts.`);
+    if (peakSample >= Math.round(duration * rate)) throw new Error(`Cue ${index + 1}: peak falls past the last audio sample.`);
+  }
+}
+
+export function renderCues(sheet, { duration = sheet?.duration, fps = sheet?.fps ?? 30, rate = 48000 } = {}) {
+  validateCues(sheet, { duration, fps, rate });
+  const seed = sheet.seed ?? 1;
+  const samples = new Float32Array(Math.round(duration * rate)), cues = [], warnings = [];
+  for (const [index, cue] of sheet.cues.entries()) {
+    const generated = effect(cue.effect, { seed: cue.seed ?? ((seed + index) >>> 0), duration: cue.duration ?? effects[cue.effect], rate });
+    const peakSample = Math.round((cue.at - (cue.leadFrames ?? 0) / fps) * rate);
     const start = peakSample - peakIndex(generated.samples), gain = 10 ** ((cue.gainDb ?? 0) / 20);
     for (let i = 0; i < generated.samples.length; i++) if (start + i >= 0 && start + i < samples.length) samples[start + i] += generated.samples[i] * gain;
     if (start < 0 || start + generated.samples.length > samples.length) warnings.push(`Cue ${index + 1}: tail or lead-in trimmed at the film boundary.`);

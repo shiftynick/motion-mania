@@ -4,7 +4,7 @@ Bug reports, reproducible rendering failures, and improvements demonstrated by r
 
 ## Develop
 
-Use Node.js 22+, FFmpeg/FFprobe, and Chrome/Chromium.
+Use Node.js 22.19.0 or newer, FFmpeg/FFprobe, and Chrome/Chromium.
 
 ```sh
 git clone https://github.com/shiftynick/motion-mania.git
