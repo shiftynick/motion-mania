@@ -162,7 +162,8 @@ export async function scoutBuild(build, manifest, format, { selector } = {}) {
   const executablePath = (await hf(['browser', 'path'], { quiet: true })).stdout.trim();
   const browser = await puppeteer.launch({
     executablePath, headless: 'shell', defaultViewport: { width, height, deviceScaleFactor: 1 },
-    args: ['--disable-gpu'], protocolTimeout: 600_000,
+    // Full Chrome needs an explicit software backend for WebGL transitions.
+    args: ['--use-gl=angle', '--use-angle=swiftshader'], protocolTimeout: 600_000,
   });
   try {
     const page = await browser.newPage();
